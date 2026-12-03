@@ -52,7 +52,7 @@ function transitsFor(chart,date){
   return out.sort((x,y)=>y.score-x.score);
 }
 function transitText(x){return `${x.t.g}︎ Transiting ${x.t.n} ${x.a.name} your ${x.n.n==='Ascendant'?'Rising sign':'natal '+x.n.n}`}
-function transitMeaning(x){return `The ${x.t.n}'s theme of ${TTHEME[x.t.n]} ${TVERB[x.a.ang]} your ${PROLE[x.n.n]||'self'}. ${TADVICE[x.cls]}`}
+function transitMeaning(x){return `${['Sun','Moon'].includes(x.t.n)?'The ':''}${x.t.n}'s theme of ${TTHEME[x.t.n]} ${TVERB[x.a.ang]} your ${PROLE[x.n.n]||'self'}. ${TADVICE[x.cls]}`}
 
 // ================= TODAY =================
 let todayDate=new Date();
@@ -63,6 +63,7 @@ function renderToday(){
   const tr=transitsFor(chart,d).slice(0,5);
   const dstr=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   let h=`<div class="today-head"><div><div class="note">${esc(hebDate(d))}</div><h1 style="font-size:clamp(34px,6vw,54px)">${esc(dstr)}</h1></div><div class="row"><button class="btn ghost small" data-day="-1">← Yesterday</button><button class="btn ghost small" data-day="0">Today</button><button class="btn ghost small" data-day="1">Tomorrow →</button></div></div>`;
+  h+=horoscopeBlock(p,d,'You','hz');
   h+=`<div class="tgrid">`;
   // moon card
   h+=`<div class="card tc"><div class="note">The Moon</div><div class="moonrow">${moonSvg(ph.ang)}<div><h3>${PHASES[ph.i]}</h3><p style="margin:2px 0">${tl('p-moon','Moon')} in ${tl('z-'+SIGNS[signOf(moon.lon)].n.toLowerCase(),SIGNS[signOf(moon.lon)].g+VS+' '+SIGNS[signOf(moon.lon)].n)} · ${ph.illum}% lit</p><p class="note" style="margin:0">${PHASE_TIP[ph.i]}</p></div></div></div>`;
@@ -78,6 +79,7 @@ function renderToday(){
   else h+=`<div class="trlist">${tr.map(x=>`<div class="tr ${x.cls}"><div class="trh">${esc(transitText(x))}</div><p>${esc(transitMeaning(x))}</p><div class="note">${x.a.exact.toFixed(1)}° from exact · ${x.cls==='flow'?'easy':x.cls==='friction'?'challenging':'intense'}</div></div>`).join('')}</div>`;
   h+=`<h3 style="margin-top:22px">The sky right now</h3><div class="scroll"><table><thead><tr><th></th><th>Planet</th><th>Sign</th><th>Degree</th></tr></thead><tbody>${sky.map(s=>`<tr><td class="g">${s.g}${VS}</td><td>${tl(pkey(s),s.n)}${s.rx?' '+tl('retrograde','℞'):''}</td><td>${tl(zkey(signOf(s.lon)),SIGNS[signOf(s.lon)].g+VS+' '+SIGNS[signOf(s.lon)].n)}</td><td>${fmt(s.lon)}</td></tr>`).join('')}</tbody></table></div>`;
   if(rx.length)h+=`<p class="note">Retrograde today: ${rx.map(r=>r.n).join(', ')}.</p>`;
+  h+=housesGuide(chart);
   h+=`<div class="card" style="margin-top:22px" id="notifcard"></div>`;
   h+=`<p class="note" style="margin-top:16px">Planet positions are calculated on your phone from astronomical data. Readings are symbolic prompts for reflection, not predictions.</p>`;
   el.innerHTML=h;renderNotifCard();
