@@ -1,6 +1,6 @@
 # Astronymb
 
-Kabbalah, numerology and astrology: four courses, a library of old and modern books, a daily reading, friend compatibility and an on-device AI guide. Android app built with Capacitor.
+Kabbalah, numerology and astrology: four courses, a library of old and modern books, a daily reading, personal day, week and month horoscopes, friend compatibility and a browsable Index. Android app built with Capacitor.
 
 ## Get the APK
 Every push to `main` builds the app on GitHub Actions. Download **Astronymb.apk** from the **latest** release (Releases on the right of the repo page), then open it on an Android phone and allow "install unknown apps" when asked.
@@ -22,5 +22,6 @@ Open `www/index.html` through any local web server to test in a browser.
 - `src/10-core.js` lessons, terms, library, Tree, numerology, birth chart
 - `src/20-views.js` app views and the daily reading
 - `src/30-people.js` Firebase accounts, friends and compatibility
-- `src/50-ai.js` on-device guide (wllama + Qwen 2.5 GGUF, answers from the app's own texts)
+- `src/22-horoscope.js` day/week/month horoscopes with house placements
+- `src/45-index.js` the Index (browsable reference) and the transit explainer
 - `firestore.rules` security rules for profiles, friend codes and requests

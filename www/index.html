@@ -325,6 +325,12 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .hz{margin:18px 0 22px}.hzhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:10px}.hzhead>div{min-width:0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}.seg button{border:0;background:none;color:inherit;font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;cursor:pointer}.seg button[aria-selected=true]{background:var(--gold,#C4A06A);color:#14110d;font-weight:600}
 .hzbody p{margin:0 0 10px}.hzbody .tr{margin-bottom:10px}
+.tr.tap{cursor:pointer}.tr.tap:hover{border-color:var(--accent)}.why{float:right;color:var(--accent);font-weight:600}.whyb{float:right;margin:0 0 4px 10px;border:1px solid var(--line);background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;cursor:pointer}
+.ihead{margin-bottom:12px}.crumbs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.crumbs input{flex:1 1 220px;min-width:0}
+.itiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}.itile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:inherit;font:inherit;cursor:pointer;min-width:0}.itile:hover{border-color:var(--accent)}.itile b{font-size:17px}.itile span:last-child{color:var(--soft);font-size:14px}.ig{font-family:'Frank Ruhl Libre',serif;font-size:28px;color:var(--accent);line-height:1}
+.ilist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}.irow{display:flex;align-items:center;gap:12px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;color:inherit;font:inherit;cursor:pointer;min-width:0}.irow:first-child{border-top:0}.irow:hover{background:var(--panel2)}.itx{display:flex;flex-direction:column;min-width:0;flex:1}.itx span{color:var(--soft);font-size:14px;line-height:1.4}.ichev{color:var(--soft);font-size:20px}.ihe{font-family:'Frank Ruhl Libre',serif;font-size:22px;width:30px;text-align:center;color:var(--accent);flex:0 0 auto}.irow .sw{width:22px;height:22px;border-radius:50%;flex:0 0 auto;margin:0 4px;border:1px solid var(--line)}
+.azjump{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.azjump button{border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;width:34px;height:34px;border-radius:8px;cursor:pointer}
+.itime{list-style:none;padding:0;margin:0;border-left:2px solid var(--line)}.itime li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:8px 0 8px 14px}.itime p{margin:4px 0 0}.iy{color:var(--accent);font-weight:600;font-size:14px}@media(max-width:520px){.itime li{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body data-view="today">
@@ -425,34 +431,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   <div class="libgrid" id="libgrid"></div>
 </div></section>
 
-<section class="band" id="guide" data-v="ask"><div class="wrap">
-  <h2>Ask the guide</h2>
-  <p class="lede" style="margin-top:0">Ask anything, or describe a dream or vision. The guide answers only from this app's lessons and books, and shows where each answer comes from.</p>
-  <div class="card" id="aipanel" style="margin-top:14px"></div>
-  <div class="tabs gtabs" role="tablist" id="gtabs">
-    <button class="tab" role="tab" data-mode="ask">Kabbalah</button>
-    <button class="tab" role="tab" data-mode="vision">Visions</button>
-    <button class="tab" role="tab" data-mode="universe">The universe</button>
-    <button class="tab" role="tab" data-mode="numerology">Numerology</button>
-    <button class="tab" role="tab" data-mode="astrology">Astrology</button>
-    <button class="tab" role="tab" data-mode="connections">Connections</button>
-  </div>
-  <div class="chat">
-    <div>
-      <div class="log" id="log"></div>
-      <form id="form" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
-        <label class="chk"><input type="checkbox" id="useprof" checked> Let the guide use my profile</label>
-        <label for="q" class="note" id="qlabel">Your question</label>
-        <textarea id="q"></textarea>
-        <div class="row"><button class="btn" id="send" type="submit">Ask</button><button class="btn ghost" id="clear" type="button">New conversation</button><span class="note" id="status"></span></div>
-      </form>
-    </div>
-    <aside>
-      <h3 style="margin-bottom:10px">Try asking</h3>
-      <div class="chips" id="chips"></div>
-    </aside>
-  </div>
-</div></section>
+<section class="band" id="index" data-v="ask"><div class="wrap"><div id="indexout"></div></div></section>
 
 <section class="band" id="glossary" data-v="learn"><div class="wrap">
   <h2>Glossary</h2>
@@ -474,7 +453,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   <button data-view-go="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Today</span></button>
   <button data-view-go="learn"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><circle cx="6" cy="8" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="12" cy="20" r="2"/><path d="M12 6v5M12 15v3M7.5 9.5L10.5 12M16.5 9.5L13.5 12"/></svg><span>Learn</span></button>
   <button data-view-go="people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 15.5c.9-.6 1.9-.9 3-.9 2.8 0 4.5 2.2 4.5 5"/></svg><span>People</span><b class="badge" hidden></b></button>
-  <button data-view-go="ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg><span>Ask</span></button>
+  <button data-view-go="ask"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg><span>Index</span></button>
   <button data-view-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Me</span></button>
 </nav>
 

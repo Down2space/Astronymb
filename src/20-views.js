@@ -8,7 +8,7 @@ function showView(v,scroll=true){
   if(v==='today')renderToday();
   if(v==='people')renderPeople();
   if(v==='me')renderAccount();
-  if(v==='ask')aiPanel();
+  if(v==='ask')renderIndex();
   try{localStorage.setItem('astro-view',v)}catch(e){}
   if(scroll)window.scrollTo({top:0,behavior:'instant'});
 }
@@ -73,10 +73,10 @@ function renderToday(){
   h+=`<div class="card tc"><div class="note">On the Tree today</div><div class="row" style="gap:12px;align-items:center"><div class="heb" style="font-size:44px">${sef.he}</div><div><h3>${tl(sef.id)}</h3><div class="note">${d.toLocaleDateString(undefined,{weekday:'long'})} belongs to ${tl('p-'+wd[0].toLowerCase(),wd[0])}</div></div></div><p style="margin:8px 0 0">${sef.practice}</p>${om?`<p style="margin:8px 0 0"><b>Omer day ${om}:</b> ${tl(LOWER[(om-1)%7])} within ${tl(LOWER[Math.floor((om-1)/7)])}.</p>`:''}</div>`;
   h+=`</div>`;
   // transits
-  h+=`<h2 style="margin-top:28px">Your sky today</h2>`;
+  h+=`<h2 style="margin-top:28px">Your sky today</h2><p class="note" style="margin-top:-6px">Each card is a ${tl('transit')}: a planet in today's sky making an angle to a planet in your birth chart. Tap a card to see what it means and why.</p>`;
   if(!chart)h+=`<div class="empty">Add your birth date, time and city in <button class="term" data-view-go="me">Me</button> to see how today's planets touch your chart.</div>`;
   else if(!tr.length)h+=`<p>A quiet sky for you today: no close contacts between the moving planets and your chart.</p>`;
-  else h+=`<div class="trlist">${tr.map(x=>`<div class="tr ${x.cls}"><div class="trh">${esc(transitText(x))}</div><p>${esc(transitMeaning(x))}</p><div class="note">${x.a.exact.toFixed(1)}° from exact · ${x.cls==='flow'?'easy':x.cls==='friction'?'challenging':'intense'}</div></div>`).join('')}</div>`;
+  else h+=`<div class="trlist">${tr.map(x=>`<div class="tr ${x.cls} tap" data-tx="${txTag(x,chart,'your',d)}" role="button" tabindex="0"><div class="trh">${esc(transitText(x))}</div><p>${esc(transitMeaning(x))}</p><div class="note">${x.a.exact.toFixed(1)}° from exact · ${x.cls==='flow'?'easy':x.cls==='friction'?'challenging':'intense'}<span class="why">Why? ›</span></div></div>`).join('')}</div>`;
   h+=`<h3 style="margin-top:22px">The sky right now</h3><div class="scroll"><table><thead><tr><th></th><th>Planet</th><th>Sign</th><th>Degree</th></tr></thead><tbody>${sky.map(s=>`<tr><td class="g">${s.g}${VS}</td><td>${tl(pkey(s),s.n)}${s.rx?' '+tl('retrograde','℞'):''}</td><td>${tl(zkey(signOf(s.lon)),SIGNS[signOf(s.lon)].g+VS+' '+SIGNS[signOf(s.lon)].n)}</td><td>${fmt(s.lon)}</td></tr>`).join('')}</tbody></table></div>`;
   if(rx.length)h+=`<p class="note">Retrograde today: ${rx.map(r=>r.n).join(', ')}.</p>`;
   h+=housesGuide(chart);
