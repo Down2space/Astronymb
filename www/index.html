@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100f0d">
+<title>Astronymb</title>
+<link rel="stylesheet" href="app.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+
+/* VOICE everyday, contemplative study; sleek, stoic, historic
+   IDEA an engraved stone archive: basalt and limestone, bronze inlay, every word a doorway to a deeper page
+   PICTURE hero: an engraved arch holding the Tree under a night sky; engraved plates for each lesson; the clickable Tree
+   COLOUR basalt ground, limestone ink, burnished bronze, muted sefira colours
+   TYPE Cormorant Garamond display + Frank Ruhl Libre (Hebrew) + Inter
+   LAYOUT laptop: lesson rail left, lesson right; phone: lesson chips scroll above the lesson */
+:root{color-scheme:light dark;--bg:light-dark(#ebe5d8,#100f0d);--panel:light-dark(#f6f1e6,#191714);--panel2:light-dark(#e2dac9,#1f1c18);--ink:light-dark(#1c1a16,#e8e1d2);--soft:light-dark(#625b4e,#a39a88);--gold:light-dark(#7a5622,#c4a06a);--line:light-dark(#cdc2ab,#2e2a23);--accent:light-dark(#4f5d75,#9fb0c8);--ok:light-dark(#2e7d4f,#6fd39a);--bad:light-dark(#b3372f,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;margin:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:6px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav .wrap{display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none}
+nav a{flex:0 0 auto;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;padding:9px 12px;border-radius:999px;white-space:nowrap}
+nav a:hover{background:var(--panel)}
+nav .brand{font-family:"Cormorant Garamond",serif;font-weight:700;color:var(--gold);font-size:22px;margin-right:auto;padding-left:0}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.05;margin:0}
+.band>.wrap>h2::after{content:"";display:block;width:56px;height:1px;background:var(--gold);margin-top:14px}
+h1{font-size:clamp(42px,6vw,72px)}
+h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:10px}
+h3{font-size:24px}
+p{margin:0 0 12px}
+.lede{color:var(--soft);max-width:64ch;margin:10px 0 0}
+.note{font-size:13px;color:var(--soft)}
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px;font-weight:600}
+.term:hover{color:var(--gold)}
+.term:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.btn{font:600 15px Inter,sans-serif;border-radius:6px;border:1px solid var(--gold);background:var(--gold);color:var(--bg);padding:10px 18px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn.small{min-height:36px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,.cell:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gold) 22%,transparent);border-radius:10px;padding:clamp(18px,2.4vw,28px)}
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#0b0a08,#16130f 70%,#1c1813);color:#e8e1d2;border-bottom:1px solid #2e2a23}
+.hero .sky{position:absolute;inset:0;width:100%;height:100%}
+.hero-in{position:relative;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center;padding-block:clamp(36px,6vw,80px) 0;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero-txt{padding-bottom:clamp(36px,6vw,80px)}
+.hero h1{color:#efe7d6}
+.hero .heb-word{font-family:"Frank Ruhl Libre",serif;font-size:clamp(28px,3.4vw,40px);color:#c4a06a;line-height:1;margin-bottom:14px}
+.hero p{color:#b5ab97;font-size:18px;max-width:46ch;margin:16px 0 26px}
+.hero .btn{--gold:#c4a06a;--bg:#100f0d}
+.hero .btn.ghost{color:#c4a06a}
+.arch{position:relative;height:clamp(340px,42vw,500px);align-self:end}
+.arch svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:760px){.hero-in{grid-template-columns:minmax(0,1fr)}.hero-txt{padding-bottom:0}.arch{height:320px;margin-top:-8px}}
+/* learn */
+.learn{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+.rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:4px}
+.rail .prog{font-size:14px;color:var(--soft);margin-bottom:8px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.ls{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:12px;padding:8px 10px;cursor:pointer;min-height:44px}
+.ls:hover{background:var(--panel)}
+.ls.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--gold)}
+.ls .dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--soft)}
+.ls.done .dot{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.ls .nm{font-size:15px;line-height:1.3}
+.ls .nx{font-size:12px;color:var(--gold);font-weight:600}
+.lesson .meta{font-size:14px;color:var(--soft);margin-bottom:6px}
+.lesson h2{font-size:clamp(36px,4.6vw,54px)}
+.lesson .body{font-size:17px;max-width:70ch;margin-top:14px}
+.lesson .body strong{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--gold);font-weight:700}
+.lesson>*{animation:rise .5s ease both}.lesson>*:nth-child(2){animation-delay:.05s}.lesson>*:nth-child(3){animation-delay:.1s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.lart{position:relative;margin:0 0 18px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(ellipse at 60% 40%,color-mix(in srgb,var(--gold) 10%,var(--panel2)),var(--panel2) 70%);color:var(--gold);height:clamp(150px,22vw,210px);overflow:hidden}
+.lart svg{position:absolute;inset:0;width:100%;height:100%}
+.lart .rn{position:absolute;left:clamp(14px,3vw,28px);bottom:6px;font:600 clamp(56px,9vw,96px)/1 "Cormorant Garamond",serif;color:color-mix(in srgb,var(--gold) 35%,transparent)}
+.ix{margin:22px 0}
+.lnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+/* timeline */
+.tlband{position:relative;height:34px;margin:6px 0 10px}
+.tlband::before{content:"";position:absolute;left:0;right:0;top:16px;height:2px;background:var(--line)}
+.tlband button{position:absolute;top:9px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid var(--gold);background:var(--bg);cursor:pointer;padding:0}
+.tlband button.on{background:var(--gold);transform:scale(1.3)}
+.tlband .yr{position:absolute;top:24px;font-size:11px;color:var(--soft);transform:translateX(-50%)}
+.tl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:8px;scrollbar-width:thin}
+.tl>article{flex:0 0 min(86%,420px);scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:4px 4px 10px 10px;padding:18px}
+.tl .y{font-family:"Cormorant Garamond",serif;font-weight:600;color:var(--gold);font-size:32px;line-height:1}
+.tl h3{margin:6px 0 8px;font-size:20px}
+.tl p{font-size:15px;margin:0}
+/* omer */
+.omer{display:grid;grid-template-columns:76px repeat(7,minmax(0,1fr));gap:3px;font-size:12px}
+.omer .hd{color:var(--soft);font-size:11px;text-align:center;align-self:end;line-height:1.2;overflow-wrap:anywhere}
+.omer .rh{color:var(--soft);align-self:center;font-size:12px}
+.cell{aspect-ratio:1;border:0;border-radius:6px;cursor:pointer;font:600 12px Inter,sans-serif;color:#fff;padding:0;min-height:30px}
+.cell.on{outline:3px solid var(--ink);outline-offset:1px}
+.omerout{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+/* letters */
+.lgroup{margin-bottom:14px}
+.lgroup h4{margin:0 0 8px;font-size:14px;color:var(--soft);font-weight:500}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.lt{background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer;padding:8px 4px;text-align:center;color:var(--ink);font:inherit}
+.lt:hover{border-color:var(--gold)}
+.lt b{display:block;font-family:"Frank Ruhl Libre",serif;font-size:34px;line-height:1.1;color:var(--gold);font-weight:500}
+.lt span{font-size:12px;color:var(--soft)}
+/* worlds */
+.worlds{display:flex;flex-direction:column;gap:6px}
+.wr{border:1px solid rgba(196,160,106,.35);display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;border-radius:14px;padding:12px 14px;color:#fff}
+.wr .wl{font-family:"Frank Ruhl Libre",serif;font-size:34px;line-height:1;text-align:center}
+.wr .term{color:#fff;text-decoration-color:rgba(255,255,255,.7)}
+.wr small{display:block;font-size:12px;opacity:.85}
+/* chips/grids */
+.zg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.zb{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--el);border-radius:12px;padding:10px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.zb:hover{border-color:var(--gold);border-left-color:var(--el)}
+.zb .gl{font-size:24px;line-height:1;color:var(--el)}
+.zb .zn{font-weight:600;font-size:15px}
+.zb .zs{font-size:12px;color:var(--soft)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.calc .out{display:grid;gap:8px}
+.calc .o{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.calc .o b{font-family:"Frank Ruhl Libre",serif;font-size:24px;color:var(--gold);white-space:nowrap}
+/* quiz */
+details.quiz{margin-top:24px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+details.quiz summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.quiz summary::-webkit-details-marker{display:none}
+details.quiz summary::after{content:"+";color:var(--gold);font-size:20px;line-height:1}
+details.quiz[open] summary::after{content:"−"}
+.qz{padding:0 18px 18px;display:grid;gap:18px}
+.qz .qq{font-weight:600;margin-bottom:8px}
+.qz .opts{display:grid;gap:6px}
+.opt{text-align:left;font:15px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.why{font-size:14px;color:var(--soft);margin-top:6px}
+/* tree */
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+.fig{position:relative;min-height:580px;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--gold) 9%,transparent),transparent 62%);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.treetools{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.node,.path{cursor:pointer;transition:opacity .3s}
+.node:focus,.path:focus{outline:none}
+.node:focus circle.ring,.node.sel circle.ring{stroke:var(--gold);stroke-width:3}
+.path line.hit{stroke:transparent;stroke-width:18}
+.path.sel line.vis,.path:focus line.vis{stroke:var(--gold);stroke-width:4}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none}
+.heb{font-family:"Frank Ruhl Libre",serif;font-size:56px;line-height:1;color:var(--gold)}
+.detail{display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 14px;min-height:40px;cursor:pointer}
+.tab[aria-selected=true]{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0;font-size:15px}
+dt{color:var(--soft)}dd{margin:0}
+.swatch{width:14px;height:14px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:6px}
+/* profile */
+.prof{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+.form{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+textarea,input,select{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.form input,.form select{background:var(--bg)}
+textarea{min-height:96px;resize:vertical;border-radius:14px}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}
+.chk input{width:auto}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.num:hover,.num.sel{border-color:var(--gold)}
+.num .v{font-family:"Frank Ruhl Libre",serif;font-size:44px;line-height:1;color:var(--gold)}
+.num .k{font-size:14px;color:var(--soft)}
+.num.big{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+.num.big .v{font-size:84px;grid-row:span 3}
+.numread{margin-top:14px;display:grid;gap:8px}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.b3{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.b3 .g{font-size:30px;color:var(--gold);line-height:1}
+.b3 .s{font-family:"Frank Ruhl Libre",serif;font-size:22px;margin:4px 0}
+.astro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+.wheel{position:relative;aspect-ratio:1;max-width:560px;width:100%}
+.wheel>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--soft);font-weight:500;font-size:13px}
+td.g{color:var(--gold);font-size:18px}
+.empty{border:1px dashed var(--line);border-radius:18px;padding:28px;color:var(--soft);text-align:center}
+.err{color:var(--bad);font-size:14px}
+/* guide */
+.gtabs{margin:14px 0}
+.chat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);gap:clamp(20px,3vw,40px);align-items:start}
+.log{display:flex;flex-direction:column;gap:14px;max-height:620px;overflow-y:auto;padding:4px}
+.msg{padding:14px 18px;border-radius:16px;max-width:92%}
+.msg.you{align-self:flex-end;background:color-mix(in srgb,var(--accent) 16%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.msg.guide{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.msg.guide p:last-child{margin:0}
+.msg .who{font-size:13px;color:var(--soft);margin-bottom:4px}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{text-align:left;font:15px/1.4 Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
+.chip:hover{border-color:var(--gold)}
+/* glossary */
+.gfil{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.glist{columns:4 200px;column-gap:28px}
+.glist .gi{break-inside:avoid;display:block;padding:5px 0;font-size:15px}
+.glist .gi .note{margin-left:6px}
+/* tracks */
+nav a.on{color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold);border-radius:0}
+.tracktabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tracktabs .tab.on{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+body[data-track=num] #tree,body[data-track=ast] #tree{display:none}
+.mine{display:inline-block;font:600 12px Inter,sans-serif;color:var(--bg);background:var(--accent);border-radius:4px;padding:3px 8px;vertical-align:middle}
+.mine.sm{font-size:10px;padding:1px 5px;margin-left:4px}
+.srcs{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.srcs .note{margin-bottom:6px}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:10px}
+.book{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:4px 4px 10px 10px;padding:16px;cursor:pointer}
+.book:hover{border-color:var(--gold)}
+.bk-top{display:flex;gap:6px;flex-wrap:wrap}
+.bk-t{font:600 22px/1.1 "Cormorant Garamond",serif}
+.bk-s{font-size:14px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag.rd{color:var(--gold);border-color:var(--gold)}
+blockquote{margin:10px 0;padding:8px 0 8px 14px;border-left:2px solid var(--gold);font:500 19px/1.4 "Cormorant Garamond",serif}
+blockquote cite{display:block;font:13px Inter,sans-serif;color:var(--soft);margin-top:4px;font-style:normal}
+table.corr td,table.corr th{white-space:nowrap}
+table.corr tr.hl td{background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.sqwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.sqwrap>div{flex:1 1 220px;min-width:0}
+.sq{display:grid;gap:2px;width:min(100%,320px);flex:0 0 auto}
+.sq span{aspect-ratio:1;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
+.tab.on{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+.tdot{fill:var(--panel2);stroke:var(--gold);stroke-width:1.5;transition:fill .3s}
+.tdot.lit{fill:var(--gold)}
+.ntable{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ntable>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.ntable p{margin:4px 0 0;font-size:15px}
+.nxrow .tab{min-width:44px}
+.ytree{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}
+.ytfig svg{width:100%;height:auto}
+@media(max-width:600px){.ytree{grid-template-columns:minmax(0,1fr)}.ytfig{max-width:220px;margin:0 auto}}
+/* drawer */
+[hidden]{display:none!important}
+#scrim{position:fixed;inset:0;background:rgba(5,6,20,.45);z-index:40}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:41;background:var(--panel);border-left:1px solid var(--line);box-shadow:-20px 0 40px rgba(0,0,0,.25);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)}
+#drawer .dh{border-top:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+#drawer .db{overflow-y:auto;padding:18px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+#drawer h2{font-size:38px;margin:0}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:18px}
+.ph{font-size:15px;color:var(--soft)}
+.ph b{color:var(--ink);font-weight:600}
+.say{display:none}
+body.has-tts .say{display:inline-flex}
+details.deep{border-top:1px solid var(--line);padding-top:10px}
+details.deep summary{cursor:pointer;font-weight:600;color:var(--gold);min-height:36px;display:flex;align-items:center}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.rel .tb{font:14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.rel .tb:hover{border-color:var(--gold)}
+.tag{display:inline-block;font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}.rail{position:static;flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;gap:6px;padding-bottom:6px}.rail .prog{display:none}.ls{flex:0 0 auto;grid-template-columns:26px auto;border:1px solid var(--line);scroll-snap-align:start}.ls .nx{display:none}.ls.on{box-shadow:inset 0 -3px 0 var(--gold)}}
+@media(max-width:860px){.top,.chat,.prof,.astro,.calc{grid-template-columns:minmax(0,1fr)}.fig{min-height:520px}.wheel{margin:0 auto}}
+@media(max-width:600px){.big3{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}nav a{padding:9px 8px;font-size:14px}nav .brand{display:none}
+#drawer{top:auto;left:0;width:100%;max-height:82vh;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding-left:env(safe-area-inset-left,0px)}
+.omer{grid-template-columns:52px repeat(7,minmax(0,1fr));gap:2px}.omer .hd{font-size:9px}.omer .rh{font-size:10px}.wr{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* app shell */
+[data-v]{display:none}
+body[data-view=today] [data-v~=today],body[data-view=learn] [data-v~=learn],body[data-view=people] [data-v~=people],body[data-view=ask] [data-v~=ask],body[data-view=me] [data-v~=me],body[data-view=library] [data-v~=library]{display:block}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.appbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.appbar .wrap{display:flex;align-items:baseline;gap:12px;padding-block:10px}
+.appbar .brand{font:700 24px "Cormorant Garamond",serif;color:var(--gold)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;padding-top:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--panel) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabbar button{position:relative;background:none;border:0;color:var(--soft);font:500 12px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 10px;cursor:pointer;min-height:56px}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--gold)}
+.tabbar .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;font:700 11px Inter,sans-serif;border-radius:9px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
+.today-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tc h3{margin:2px 0}
+.moonrow{display:flex;gap:14px;align-items:center;margin-top:6px}
+.pnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;text-align:center}
+.pnums b{display:block;font:600 40px/1 "Cormorant Garamond",serif;color:var(--gold)}
+.pnums span{font-size:12px;color:var(--soft)}
+.trlist{display:grid;gap:10px}
+.tr{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:12px 14px;background:var(--panel);margin-bottom:10px}
+.tr.flow{border-left-color:var(--ok)}.tr.friction{border-left-color:var(--bad)}.tr.intense{border-left-color:var(--accent)}
+.tr p{margin:4px 0}
+.trh{font-weight:600}
+.cmph{margin:22px 0 10px}
+.balbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:10px 0;background:var(--line)}
+.balbar i{display:block;height:100%}.balbar .f,.sw.f{background:var(--ok)}.balbar .x,.sw.x{background:var(--bad)}.balbar .i,.sw.i{background:var(--accent)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin-right:4px}.sw.g{background:var(--gold)}.sw.a{background:var(--accent)}
+.fcode{font:700 34px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--gold)}
+.fcode.sm{font-size:20px}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;font:inherit;color:var(--ink)}
+.pchip.dim{opacity:.6}.pchip.add{cursor:pointer;color:var(--gold);border-style:dashed}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.iconbtn.sm{width:30px;height:30px;font-size:13px}.iconbtn.wide{width:auto;border-radius:6px;padding:0 10px}
+.hit{border-left:2px solid var(--gold);padding:2px 0 2px 12px;margin:10px 0}.hit p{margin:4px 0 0;font-size:15px}
+.err{color:var(--bad)}
+
+</style>
+</head>
+<body data-view="today">
+
+
+<header class="appbar"><div class="wrap"><span class="brand">Astronymb</span><span class="note" id="appsub">Kabbalah · Numbers · Stars</span></div></header>
+
+<header class="hero" data-v="learn"><svg class="sky" id="sky" aria-hidden="true"></svg>
+  <div class="hero-in">
+    <div class="hero-txt">
+      <div class="heb-word">עץ החיים</div>
+      <h1>The Tree of Life</h1>
+      <p>Four courses, Kabbalah, Numerology, Astrology and the Connections between them, built from old and modern books and read against your own chart.</p>
+      <div class="row"><a class="btn" href="#learn">Begin the course</a><a class="btn ghost" href="#library" data-track="lib">Open the Library</a></div>
+    </div>
+    <div class="arch" id="arch" aria-hidden="true"></div>
+  </div>
+</header>
+
+<section class="band" id="today" data-v="today"><div class="wrap"><div id="todayout"></div></div></section>
+
+<section class="band" id="people" data-v="people"><div class="wrap">
+  <h2>People</h2>
+  <p class="lede" style="margin-top:0">Share charts with friends and see how your astrology, numbers and Tree of Life meet: where you flow, where you clash, how you're alike and how you differ.</p>
+  <div id="peopleout" style="margin-top:16px"></div>
+</div></section>
+
+<section class="band" id="learn" data-v="learn"><div class="wrap">
+  <div class="tracktabs" role="tablist"><button class="tab" data-track="kab">Kabbalah</button><button class="tab" data-track="num">Numerology</button><button class="tab" data-track="ast">Astrology</button><button class="tab" data-track="con">Connections</button><button class="tab" data-track="lib">Library</button></div>
+  <h2 id="ttitle">Kabbalah</h2>
+  <p class="lede" style="margin-top:0"><span id="tsub"></span> Lessons follow a suggested order; jump anywhere. Tap any underlined word to go deeper and hear how it's said.</p>
+  <div class="learn">
+    <div class="rail" id="rail"></div>
+    <article class="lesson" id="lesson" aria-live="polite"></article>
+  </div>
+</div></section>
+
+<section class="band" id="tree" data-v="learn"><div class="wrap">
+  <h2>The Tree of Life</h2>
+  <p class="lede" style="margin-top:0">Tap a sphere or a path. Each sefira opens in layers: overview, in you, in the stories, practice, and out of balance.</p>
+  <div class="top">
+    <div>
+      <div class="fig" id="fig" aria-label="Interactive Tree of Life diagram"></div>
+      <div class="treetools" id="treetools">
+        <button class="btn ghost small" data-hl="right">Pillar of mercy</button>
+        <button class="btn ghost small" data-hl="left">Pillar of severity</button>
+        <button class="btn ghost small" data-hl="middle">Middle pillar</button>
+        <button class="btn ghost small" data-hl="flash">Lightning flash</button>
+        <button class="btn ghost small" data-hl="all">Show all</button>
+      </div>
+    </div>
+    <article class="card detail" id="detail" aria-live="polite"></article>
+  </div>
+</div></section>
+
+<section class="band" id="profile" data-v="me"><div class="wrap">
+  <h2>My profile</h2>
+  <p class="lede" style="margin-top:0">Your numbers and birth chart, each tied back to the Tree. Saved on this phone, and shared only with friends you approve. Tap any number, sign, planet or house to learn what it means.</p>
+  <div class="prof">
+    <form class="form card" id="pform">
+      <label class="f">Full birth name, as on your birth certificate<input id="pname" autocomplete="name" placeholder="First Middle Last"></label>
+      <label class="f">Name you go by now (optional)<input id="pnow" placeholder="Changes your Expression number today"></label>
+      <div class="two">
+        <label class="f">Birth date<input id="pdate" type="date"></label>
+        <label class="f">Birth time<input id="ptime" type="time"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="punk"> I don't know my birth time</label>
+      <label class="f">Birth city<select id="pcity"></select></label>
+      <div class="three" id="custom" hidden>
+        <label class="f">Latitude<input id="plat" inputmode="decimal" placeholder="33.45"></label>
+        <label class="f">Longitude<input id="plon" inputmode="decimal" placeholder="-112.07"></label>
+        <label class="f">UTC offset at birth<input id="poff" inputmode="decimal" placeholder="-7"></label>
+      </div>
+      <label class="f">Your name in Hebrew letters (optional, for gematria)<input id="pheb" dir="rtl" placeholder="דוד"></label>
+      <div class="row"><button class="btn" type="submit">Calculate</button><button class="btn ghost" type="button" id="pclear">Clear</button></div>
+      <div class="err" id="perr"></div>
+    </form>
+    <div class="numcol">
+      <h3 style="margin-bottom:12px">Numerology</h3>
+      <div id="numout"></div>
+    </div>
+  </div>
+  <div id="astroout" style="margin-top:36px"></div>
+</div></section>
+
+<section class="band" id="account" data-v="me"><div class="wrap">
+  <h2>Account and friends</h2>
+  <div id="acct" style="margin-top:12px"></div>
+</div></section>
+
+<section class="band" id="library" data-v="library"><div class="wrap">
+  <h2>Library</h2>
+  <p class="lede" style="margin-top:0">Every book this app draws on, old and modern. Old public-domain books include short passages in their own words; modern books are summarized in my words. Tap a book to see what it teaches and which lessons use it.</p>
+  <div class="tabs" id="libfil" style="margin:16px 0 8px"></div>
+  <p class="note" id="libcount"></p>
+  <div class="libgrid" id="libgrid"></div>
+</div></section>
+
+<section class="band" id="guide" data-v="ask"><div class="wrap">
+  <h2>Ask the guide</h2>
+  <p class="lede" style="margin-top:0">Ask anything, or describe a dream or vision. The guide answers only from this app's lessons and books, and shows where each answer comes from.</p>
+  <div class="card" id="aipanel" style="margin-top:14px"></div>
+  <div class="tabs gtabs" role="tablist" id="gtabs">
+    <button class="tab" role="tab" data-mode="ask">Kabbalah</button>
+    <button class="tab" role="tab" data-mode="vision">Visions</button>
+    <button class="tab" role="tab" data-mode="universe">The universe</button>
+    <button class="tab" role="tab" data-mode="numerology">Numerology</button>
+    <button class="tab" role="tab" data-mode="astrology">Astrology</button>
+    <button class="tab" role="tab" data-mode="connections">Connections</button>
+  </div>
+  <div class="chat">
+    <div>
+      <div class="log" id="log"></div>
+      <form id="form" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+        <label class="chk"><input type="checkbox" id="useprof" checked> Let the guide use my profile</label>
+        <label for="q" class="note" id="qlabel">Your question</label>
+        <textarea id="q"></textarea>
+        <div class="row"><button class="btn" id="send" type="submit">Ask</button><button class="btn ghost" id="clear" type="button">New conversation</button><span class="note" id="status"></span></div>
+      </form>
+    </div>
+    <aside>
+      <h3 style="margin-bottom:10px">Try asking</h3>
+      <div class="chips" id="chips"></div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band" id="glossary" data-v="learn"><div class="wrap">
+  <h2>Glossary</h2>
+  <p class="lede" style="margin-top:0">Every term in the app, A to Z. Tap one to open its card.</p>
+  <div class="row" style="margin-top:14px"><input id="gq" placeholder="Search terms" style="max-width:360px"></div>
+  <div class="gfil tabs" id="gfil"></div>
+  <div class="glist" id="glist"></div>
+  <p class="note" style="margin-top:24px">Path letters, zodiac letters and planet pairings follow the Sefer Yetzirah as arranged by Kircher and the Golden Dawn; other traditions place some differently. Houses are whole-sign. Numerology and astrology are traditions of meaning, not science.</p>
+</div></section>
+
+<div id="scrim" hidden></div>
+<aside id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <div class="dh"><button class="iconbtn" id="dback" aria-label="Back" hidden>←</button><span class="note" id="dcat" style="margin-right:auto;margin-left:10px"></span><button class="iconbtn" id="dclose" aria-label="Close">✕</button></div>
+  <div class="db" id="dbody"></div>
+</aside>
+
+
+<nav class="tabbar" aria-label="Main">
+  <button data-view-go="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Today</span></button>
+  <button data-view-go="learn"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><circle cx="6" cy="8" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="12" cy="20" r="2"/><path d="M12 6v5M12 15v3M7.5 9.5L10.5 12M16.5 9.5L13.5 12"/></svg><span>Learn</span></button>
+  <button data-view-go="people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 15.5c.9-.6 1.9-.9 3-.9 2.8 0 4.5 2.2 4.5 5"/></svg><span>People</span><b class="badge" hidden></b></button>
+  <button data-view-go="ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg><span>Ask</span></button>
+  <button data-view-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Me</span></button>
+</nav>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

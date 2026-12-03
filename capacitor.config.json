@@ -1,0 +1,16 @@
+{
+  "appId": "com.astronymb.app",
+  "appName": "Astronymb",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#C4A06A"
+    }
+  }
+}
