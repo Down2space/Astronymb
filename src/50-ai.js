@@ -16,6 +16,7 @@ function buildCorpus(){
   Object.values(T).forEach(t=>{if(t.c==='b'){CORPUS.push({title:t.t,text:`${t.t} by ${t.by} (${t.yr}). ${t.s} ${t.d}`,ref:{term:t.k},src:[t.k]});t.q.forEach(q=>CORPUS.push({title:t.t,text:`${t.by}, ${t.t}: “${q[0]}” (${q[1]})`,ref:{term:t.k},src:[t.k]}))}else if(!t.k.startsWith('h-'))CORPUS.push({title:t.t,text:`${t.t}${t.he?' ('+t.he+')':''}: ${strip(t.s)} ${strip(t.d||'')}`,ref:{term:t.k},src:[]})});
   S.forEach(s=>['you','story','practice','shadow'].forEach(k=>CORPUS.push({title:`${s.n}: ${{you:'in you',story:'in the stories',practice:'practice',shadow:'out of balance'}[k]}`,text:`${s.n} (${s.en}). ${strip(s[k])}`,ref:{term:s.id},src:[]})));
   Object.values(ERAS).flat().forEach(e=>CORPUS.push({title:`${e.t} (${e.y})`,text:`${e.y}, ${e.t}: ${strip(e.s)}`,ref:null,src:[]}));
+  personaChunks().forEach(x=>CORPUS.push(x));
   DF={};CORPUS.forEach(c=>{c.tf={};const w=tok(c.title+' '+c.text);c.len=w.length;w.forEach(x=>c.tf[x]=(c.tf[x]||0)+1);Object.keys(c.tf).forEach(x=>DF[x]=(DF[x]||0)+1)});
   AVG=CORPUS.reduce((a,c)=>a+c.len,0)/CORPUS.length;
 }

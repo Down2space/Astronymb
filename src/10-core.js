@@ -513,7 +513,7 @@ function setTrack(t,scroll=true){
   if(t==='con'&&typeof renderYourTree==='function')renderYourTree();
   if(scroll)$('learn').scrollIntoView();
 }
-document.addEventListener('click',e=>{const a=e.target.closest('[data-track]');if(a){e.preventDefault();setTrack(a.dataset.track)}},true);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-track]');if(a&&a!==document.body){e.preventDefault();setTrack(a.dataset.track)}},true);
 $('rail').addEventListener('click',e=>{const b=e.target.closest('[data-lesson]');if(b)goLesson(b.dataset.lesson)});
 $('lesson').addEventListener('click',e=>{
   const b=e.target.closest('[data-lesson]');if(b){goLesson(b.dataset.lesson);return}
@@ -807,8 +807,8 @@ function drawWheel(){
 
 // ================= PROFILE FORM =================
 const KEY='tol-profile-v1';
-function readForm(){return{name:$('pname').value.trim(),now:$('pnow').value.trim(),date:$('pdate').value,time:$('ptime').value,unk:$('punk').checked,city:$('pcity').value,lat:$('plat').value,lon:$('plon').value,off:$('poff').value,heb:$('pheb').value.trim()}}
-function fillForm(p){$('pname').value=p.name||'';$('pnow').value=p.now||'';$('pdate').value=p.date||'';$('ptime').value=p.time||'';$('punk').checked=!!p.unk;$('ptime').disabled=!!p.unk;$('pcity').value=p.city??'0';$('custom').hidden=p.city!=='custom';$('plat').value=p.lat||'';$('plon').value=p.lon||'';$('poff').value=p.off||'';$('pheb').value=p.heb||''}
+function readForm(){return{...personaFields(),name:$('pname').value.trim(),now:$('pnow').value.trim(),date:$('pdate').value,time:$('ptime').value,unk:$('punk').checked,city:$('pcity').value,lat:$('plat').value,lon:$('plon').value,off:$('poff').value,heb:$('pheb').value.trim()}}
+function fillForm(p){$('pname').value=p.name||'';$('pnow').value=p.now||'';$('pdate').value=p.date||'';$('ptime').value=p.time||'';$('punk').checked=!!p.unk;$('ptime').disabled=!!p.unk;$('pcity').value=p.city??'0';$('custom').hidden=p.city!=='custom';$('plat').value=p.lat||'';$('plon').value=p.lon||'';$('poff').value=p.off||'';$('pheb').value=p.heb||'';fillPersona(p)}
 function compute(p,save){
   const err=$('perr');err.textContent='';
   if(!p.date){err.textContent='Add your birth date.';return}
@@ -820,7 +820,7 @@ function compute(p,save){
   if(NUM&&!NUM[selNum])selNum='lp';
   renderNums();renderChart();renderYourTree();
   if(save){store.set(KEY,p);window.onProfileSaved?.(p)}
-  window.onProfileComputed?.();
+  window.onProfileComputed?.();renderPersona(p);
 }
 $('pform').addEventListener('submit',e=>{e.preventDefault();compute(readForm(),true)});
 $('pclear').addEventListener('click',()=>{store.del(KEY);fillForm({city:'0'});NUM=null;CHART=null;$('perr').textContent='';renderNums();renderChart()});
@@ -828,6 +828,7 @@ function profileText(){
   if(!NUM&&!CHART)return'';let t='The person\'s own profile (use it when relevant, and say which parts you are drawing on):';
   if(NUM)t+=' Numerology: '+Object.keys(NUM).map(k=>`${NLABEL[k]} ${NUM[k].v}`).join(', ')+'.';
   if(CHART){t+=` Birth chart (${CHART.unk?'birth time unknown, noon used, no houses or Rising':'whole-sign houses'}): `+CHART.pos.map(p=>`${p.n} ${fmt(p.lon)} ${SIGNS[signOf(p.lon)].n}${p.house?' house '+p.house:''}${p.rx?' retrograde':''}`).join('; ');if(CHART.asc!=null)t+=`; Ascendant ${fmt(CHART.asc)} ${SIGNS[signOf(CHART.asc)].n}; Midheaven ${fmt(CHART.mc)} ${SIGNS[signOf(CHART.mc)].n}`;t+=`. Elements: ${Object.entries(CHART.el).map(([k,v])=>k+' '+v).join(', ')}.`}
+  const pp=myProfile()||{};if(pp.mbti)t+=` Personality: ${pp.mbti}.`;if(pp.ennea)t+=` Enneagram: ${pp.ennea}.`;if(pp.color)t+=` Favorite color: ${pp.color}.`;if(pp.favnum)t+=` Favorite number: ${pp.favnum}.`;
   return t;
 }
 

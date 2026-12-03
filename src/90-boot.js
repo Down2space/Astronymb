@@ -1,6 +1,6 @@
 // ================= BOOT =================
 const START_VIEW=(()=>{try{return localStorage.getItem('astro-view')}catch(e){return null}})()||'today';
-show();renderGloss();
+buildPersonaForm();show();renderGloss();
 {const saved=store.get(KEY);fillForm(saved||{city:'0'});if(saved&&saved.date)compute(saved,false);else{renderNums();renderChart()}}
 setMode('ask');
 setTrack(track,false);

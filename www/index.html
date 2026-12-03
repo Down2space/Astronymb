@@ -309,6 +309,19 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .hit{border-left:2px solid var(--gold);padding:2px 0 2px 12px;margin:10px 0}.hit p{margin:4px 0 0;font-size:15px}
 .err{color:var(--bad)}
 
+.kab{margin-top:10px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 7%,var(--panel));border-radius:8px;padding:10px 12px}
+.kab .kabh{font:600 13px Inter,sans-serif;color:var(--gold);margin-bottom:4px}
+.kab p{margin:0;font-size:15px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.sw-pick{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:12px;color:var(--soft)}
+.sw-pick input{position:absolute;opacity:0;width:1px;height:1px}
+.sw-pick span{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}
+.sw-pick em{font-style:normal;text-align:center;line-height:1.2}
+.sw-pick input:checked+span{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent)}
+.sw-pick input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.bigsw{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:inline-block}
+.qzq{margin:14px 0}.qzab{display:grid;gap:6px;margin-top:4px}
 </style>
 </head>
 <body data-view="today">
@@ -383,6 +396,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
         <label class="f">UTC offset at birth<input id="poff" inputmode="decimal" placeholder="-7"></label>
       </div>
       <label class="f">Your name in Hebrew letters (optional, for gematria)<input id="pheb" dir="rtl" placeholder="דוד"></label>
+      <div id="personafields" style="display:grid;gap:12px"></div>
       <div class="row"><button class="btn" type="submit">Calculate</button><button class="btn ghost" type="button" id="pclear">Clear</button></div>
       <div class="err" id="perr"></div>
     </form>
@@ -392,6 +406,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     </div>
   </div>
   <div id="astroout" style="margin-top:36px"></div>
+  <div id="persout"></div>
 </div></section>
 
 <section class="band" id="account" data-v="me"><div class="wrap">
