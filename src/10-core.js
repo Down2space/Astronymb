@@ -806,7 +806,7 @@ function drawWheel(){
 
 // ================= PROFILE FORM =================
 const KEY='tol-profile-v1';
-function readForm(){return{...personaFields(),name:$('pname').value.trim(),now:$('pnow').value.trim(),date:$('pdate').value,time:$('ptime').value,unk:$('punk').checked,city:$('pcity').value,lat:$('plat').value,lon:$('plon').value,off:$('poff').value,heb:$('pheb').value.trim()}}
+function readForm(){const prev=(()=>{try{return store.get(KEY)||{}}catch(e){return{}}})();return{big5:prev.big5,ewing:prev.ewing,...personaFields(),name:$('pname').value.trim(),now:$('pnow').value.trim(),date:$('pdate').value,time:$('ptime').value,unk:$('punk').checked,city:$('pcity').value,lat:$('plat').value,lon:$('plon').value,off:$('poff').value,heb:$('pheb').value.trim()}}
 function fillForm(p){$('pname').value=p.name||'';$('pnow').value=p.now||'';$('pdate').value=p.date||'';$('ptime').value=p.time||'';$('punk').checked=!!p.unk;$('ptime').disabled=!!p.unk;$('pcity').value=p.city??'0';$('custom').hidden=p.city!=='custom';$('plat').value=p.lat||'';$('plon').value=p.lon||'';$('poff').value=p.off||'';$('pheb').value=p.heb||'';fillPersona(p)}
 function compute(p,save){
   const err=$('perr');err.textContent='';

@@ -1,5 +1,5 @@
 // ================= VIEWS =================
-const VIEWS=['today','learn','people','ask','me','library','sky'];
+const VIEWS=['today','learn','people','ask','me','library','sky','void'];
 let view='today';
 function showView(v,scroll=true){
   if(!VIEWS.includes(v))v='today';
@@ -8,6 +8,7 @@ function showView(v,scroll=true){
   if(v==='today')renderToday();
   if(v==='people')renderPeople();
   if(v==='sky')renderSky();
+  if(v==='void')renderVoid();
   if(v==='me')renderAccount();
   if(v==='ask')renderIndex();
   try{localStorage.setItem('astro-view',v)}catch(e){}
@@ -73,7 +74,9 @@ function renderToday(){
   const sky=nowSky(d),moon=sky[1],ph=moonPhase(d),wd=WEEKDAY_SEF[d.getDay()],sef=byId[wd[1]],pn=personalNums(p,d),ud=universalDay(d),om=omerDayOf(d),rx=sky.filter(s=>s.rx);
   const tr=transitsFor(chart,d).slice(0,5);
   const dstr=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
-  let h=`<div class="today-head"><div><div class="note">${esc(hebDate(d))}</div><h1 style="font-size:clamp(34px,6vw,54px)">${esc(dstr)}</h1></div><div class="row"><button class="btn ghost small" data-day="-1">← Yesterday</button><button class="btn ghost small" data-day="0">Today</button><button class="btn ghost small" data-day="1">Tomorrow →</button></div></div>`;
+  const wkd=d.toLocaleDateString(undefined,{weekday:'long'}),md=d.toLocaleDateString(undefined,{month:'long',day:'numeric'});
+  let h=`<div class="today-head"><div><div class="hebd">${esc(hebDate(d))}</div><h1 class="dateh">${esc(wkd)}<br>${esc(md)}</h1><div class="dsub">${pn?`Personal day ${pn.pd} · `:''}the Moon in ${SIGNS[signOf(moon.lon)].n}</div></div><div class="row daynav"><button class="btn ghost small" data-day="-1">‹ Yesterday</button><button class="btn ghost small" data-day="0">Today</button><button class="btn ghost small" data-day="1">Tomorrow ›</button></div></div>`;
+  h+=dailyTop(p,d);
   h+=horoscopeBlock(p,d,'You','hz');
   h+=`<div class="tgrid">`;
   // moon card
@@ -94,7 +97,7 @@ function renderToday(){
   h+=housesGuide(chart);
   h+=`<div class="card" style="margin-top:22px" id="notifcard"></div>`;
   h+=`<p class="note" style="margin-top:16px">Planet positions are calculated on your phone from astronomical data. Readings are symbolic prompts for reflection, not predictions.</p>`;
-  el.innerHTML=h;renderNotifCard();
+  el.innerHTML=h;renderNotifCard();try{scrollHoursToNow()}catch(e){}
 }
 function moonSvg(ang){const r=26,c=30,k=Math.cos(ang*Math.PI/180),waxing=ang<180;const rx=Math.abs(k)*r;const lit=`M${c} ${c-r} A${r} ${r} 0 0 ${waxing?1:0} ${c} ${c+r} A${rx} ${r} 0 0 ${(k>0)===waxing?0:1} ${c} ${c-r}Z`;return `<svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="var(--panel2)" stroke="var(--line)"/><path d="${lit}" fill="#e8e1d2"/></svg>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const n=+b.dataset.day;todayDate=n===0?new Date():new Date(todayDate.getTime()+n*86400000);renderToday()});

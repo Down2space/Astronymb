@@ -75,7 +75,7 @@ function buildPersonaForm(){
   host.innerHTML=`<h3 style="margin-top:6px">Personality, color and number</h3>
   <div class="two"><label class="f">16-type personality<select id="pmbti"><option value="">Not set</option>${Object.entries(TYPES16).map(([k,v])=>`<option value="${k}">${k} · ${v}</option>`).join('')}</select></label>
   <label class="f">Enneagram type<select id="penn"><option value="">Not set</option>${Object.entries(ENNEA).map(([k,v])=>`<option value="${k}">${k} · ${v[0]}</option>`).join('')}</select></label></div>
-  <button class="btn ghost small" type="button" id="quizgo" style="justify-self:start">Not sure? Take the quick quiz</button>
+  <div class="row" style="justify-self:start"><button class="btn small" type="button" data-testgo="quick">Take the quick test (6 min)</button><button class="btn ghost small" type="button" data-testgo="full">Full test (about 20 min)</button></div>
   <div class="f" style="gap:6px"><span>Favorite color</span><div class="swatches">${COLORS.map(c=>`<label class="sw-pick" title="${c[1]}"><input type="radio" name="pcolor" value="${c[0]}"><span style="background:${c[2]}"></span><em>${c[1]}</em></label>`).join('')}</div></div>
   <label class="f">Favorite number<input id="pfav" type="number" min="0" max="9999" inputmode="numeric" placeholder="7" style="max-width:160px"></label>`;
 }
@@ -102,6 +102,7 @@ function renderPersona(p){
   const el=$('persout');if(!el)return;p=p||myProfile()||{};const {num,chart}=computeFor(p);let h='';
   if(!p.mbti&&!p.ennea&&!p.color&&!p.favnum){el.innerHTML='';return}
   h+=`<h3 style="margin-top:28px">Personality, color and number</h3><div class="pgrid">`;
+  if(p.big5){h+=`<div class="card"><div class="note">Big Five traits (from the Astronymb test)</div>${Object.entries(B5).map(([k,v])=>`<div class="tbar"><div class="tbl"><span>${v.n}</span><span>${p.big5[k]}%</span></div><div class="tbt one"><div style="width:${p.big5[k]}%"></div></div></div>`).join('')}</div>`}
   if(p.mbti){const f=typeFit(p.mbti,chart);h+=`<div class="card"><div class="note">16-type personality</div><h3>${p.mbti} · ${TYPES16[p.mbti]}</h3>`;
     if(f){h+=`<p style="margin:6px 0">${f.fits>=3?'Your type and your chart mostly agree.':f.clashes>=3?'Your type and your chart mostly clash, which is common and interesting.':'Your type and your chart partly agree.'} <span class="note">${f.fits} fit · ${f.clashes} clash · ${4-f.fits-f.clashes} balanced</span></p>${f.rows.map(r=>`<div class="tr ${r.st==='fit'?'flow':r.st==='clash'?'friction':''}"><div class="trh">${r.name}: you're ${r.mine}${r.lean!=='balanced'?`, chart leans ${r.lean}`:', chart balanced'}</div><p>${r.txt}</p></div>`).join('')}<p class="note">How this works: Liz Greene paired fire with intuition, earth with sensation, air with thinking and water with feeling, after Jung. Fire and air count as outgoing, earth and water as inward. Matching planning to cardinal and fixed signs is this app's own idea. Studies have not found that charts predict personality test results, so read a clash as a question, not an error.</p>`}
     else h+=`<p class="note">Add your birth time and place to compare your type with your chart.</p>`;
