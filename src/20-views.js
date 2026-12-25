@@ -1,5 +1,5 @@
 // ================= VIEWS =================
-const VIEWS=['today','learn','people','ask','me','library'];
+const VIEWS=['today','learn','people','ask','me','library','sky'];
 let view='today';
 function showView(v,scroll=true){
   if(!VIEWS.includes(v))v='today';
@@ -7,6 +7,7 @@ function showView(v,scroll=true){
   document.querySelectorAll('[data-view-go]').forEach(b=>b.classList.toggle('on',b.dataset.viewGo===v||(v==='library'&&b.dataset.viewGo==='learn')));
   if(v==='today')renderToday();
   if(v==='people')renderPeople();
+  if(v==='sky')renderSky();
   if(v==='me')renderAccount();
   if(v==='ask')renderIndex();
   try{localStorage.setItem('astro-view',v)}catch(e){}
@@ -52,7 +53,17 @@ function transitsFor(chart,date){
   return out.sort((x,y)=>y.score-x.score);
 }
 function transitText(x){return `${x.t.g}︎ Transiting ${x.t.n} ${x.a.name} your ${x.n.n==='Ascendant'?'Rising sign':'natal '+x.n.n}`}
-function transitMeaning(x){return `${['Sun','Moon'].includes(x.t.n)?'The ':''}${x.t.n}'s theme of ${TTHEME[x.t.n]} ${TVERB[x.a.ang]} your ${PROLE[x.n.n]||'self'}. ${TADVICE[x.cls]}`}
+// Concrete "how to use it" advice: what the moving planet asks for x which part of you it touches.
+const NAREA={Sun:'what you want for yourself',Moon:'how you feel and what comforts you',Mercury:'your plans, messages and conversations',Venus:'your relationships, money and the things you enjoy',Mars:'your goals, workouts and what you want to go after',Jupiter:'your big plans, learning and beliefs',Saturn:'your responsibilities, rules and long-term goals',Uranus:'the parts of life where you want more freedom',Neptune:'your creativity, dreams and spiritual practice',Pluto:'what you want to change deep down','North Node':'the direction you want to grow in',Ascendant:'how you come across to others'};
+const NDO={Sun:'start something that is yours alone, or ask for the spotlight on your work',Moon:'cook, rest at home, call family, or tell someone how you really feel',Mercury:'send the message, have the talk, write ideas down, or study',Venus:'plan a date, make something beautiful, or sort out a money decision',Mars:'work out, or tackle the hardest task on your list first',Jupiter:'sign up for a class, plan a trip, or say yes to an offer',Saturn:'make a schedule, do the paperwork, or set a clear boundary',Uranus:'try something new or change up a routine that bores you',Neptune:'make art or music, meditate, or write down your dreams',Pluto:'clear out clutter, drop a bad habit, or have the deep, honest talk','North Node':'take one small step toward the life you want to grow into',Ascendant:'refresh your look, introduce yourself, or take the lead'};
+const NAVOID={Sun:"don't take criticism personally; pick one goal and stick with it",Moon:"give yourself quiet time, eat and sleep well, and don't decide big things while upset",Mercury:"double-check messages, wait before replying, and don't sign anything in a hurry",Venus:"skip impulse buys and don't test people; say what you need kindly",Mars:"burn off anger with exercise, don't pick fights, and don't rush (accidents happen)",Jupiter:"don't overcommit or overspend; shrink big plans to what's realistic",Saturn:"break heavy tasks into small steps and accept some delays",Uranus:"expect plans to change, and don't quit things on impulse",Neptune:"get the facts before you trust a promise, and avoid escaping into scrolling or substances",Pluto:"don't try to control others; let go of what's already ending",'North Node':"old habits will pull at you; choose the option that helps you grow",Ascendant:"people may misread you, so be clear and don't overreact"};
+const TFLOW={Sun:'Put your energy into',Moon:'Follow your gut about',Mercury:'Think and talk through',Venus:'Bring warmth and enjoyment into',Mars:'Take action on',Jupiter:'Aim bigger with',Saturn:'Build something lasting with',Uranus:'Experiment with',Neptune:'Use your imagination on',Pluto:'Go deep with'};
+const TFRIC={Sun:"Don't let pride drive",Moon:"Don't let moods run",Mercury:'Be careful with your words around',Venus:"Don't let wanting things cloud",Mars:'Slow down and avoid fights over',Jupiter:"Don't overdo",Saturn:'Be patient with delays in',Uranus:'Expect surprises in',Neptune:'Check the facts about',Pluto:"Don't force or try to control"};
+function txAdvice(x){const t=x.t.n,n=x.n.n,area=NAREA[n]||'your life',easy=['Sun','Moon','Mercury','Venus','Jupiter'].includes(t);
+  if(x.cls==='flow')return `How to use it: ${TFLOW[t]||'Work with'} ${area}. For example: ${NDO[n]||'take one small step'}.`;
+  if(x.cls==='friction')return `How to handle it: ${TFRIC[t]||'Go easy with'} ${area}. For example: ${NAVOID[n]||'slow down'}.`;
+  return `This one is strong, so use it on purpose: ${(TFLOW[t]||'work with').toLowerCase()} ${area}. For example: ${easy?(NDO[n]||'take one small step'):(NAVOID[n]||'slow down')}.`}
+function transitMeaning(x){return `${['Sun','Moon'].includes(x.t.n)?'The ':''}${x.t.n}'s theme of ${TTHEME[x.t.n]} ${TVERB[x.a.ang]} your ${PROLE[x.n.n]||'self'}. ${txAdvice(x)}`}
 
 // ================= TODAY =================
 let todayDate=new Date();
@@ -77,6 +88,7 @@ function renderToday(){
   if(!chart)h+=`<div class="empty">Add your birth date, time and city in <button class="term" data-view-go="me">Me</button> to see how today's planets touch your chart.</div>`;
   else if(!tr.length)h+=`<p>A quiet sky for you today: no close contacts between the moving planets and your chart.</p>`;
   else h+=`<div class="trlist">${tr.map(x=>`<div class="tr ${x.cls} tap" data-tx="${txTag(x,chart,'your',d)}" role="button" tabindex="0"><div class="trh">${esc(transitText(x))}</div><p>${esc(transitMeaning(x))}</p><div class="note">${x.a.exact.toFixed(1)}° from exact · ${x.cls==='flow'?'easy':x.cls==='friction'?'challenging':'intense'}<span class="why">Why? ›</span></div></div>`).join('')}</div>`;
+  h+=`<div style="margin-top:22px">${skyOverview(p,d,'You')}</div><p style="margin:12px 0"><button class="btn" data-view-go="sky">See the planets in the sky above you ›</button></p>`;
   h+=`<h3 style="margin-top:22px">The sky right now</h3><div class="scroll"><table><thead><tr><th></th><th>Planet</th><th>Sign</th><th>Degree</th></tr></thead><tbody>${sky.map(s=>`<tr><td class="g">${s.g}${VS}</td><td>${tl(pkey(s),s.n)}${s.rx?' '+tl('retrograde','℞'):''}</td><td>${tl(zkey(signOf(s.lon)),SIGNS[signOf(s.lon)].g+VS+' '+SIGNS[signOf(s.lon)].n)}</td><td>${fmt(s.lon)}</td></tr>`).join('')}</tbody></table></div>`;
   if(rx.length)h+=`<p class="note">Retrograde today: ${rx.map(r=>r.n).join(', ')}.</p>`;
   h+=housesGuide(chart);
@@ -92,7 +104,7 @@ const NKEY='astro-notif';
 function notifPrefs(){return store.get(NKEY)||{on:false,time:'08:00'}}
 function dailyLine(d){const p=myProfile(),{chart}=computeFor(p),pn=personalNums(p,d),moon=nowSky(d)[1],wd=WEEKDAY_SEF[d.getDay()],tr=transitsFor(chart,d)[0];
   const title=`${byId[wd[1]].n} day${pn?` · Personal day ${pn.pd}`:''} · Moon in ${SIGNS[signOf(moon.lon)].n}`;
-  const body=tr?`${transitText(tr).replace(/^\S+\s/,'')}. ${TADVICE[tr.cls]}`:(pn?PDAY[pn.pd]:byId[wd[1]].practice);return{title,body}}
+  const body=tr?`${transitText(tr).replace(/^\S+\s/,'')}. ${txAdvice(tr)}`:(pn?PDAY[pn.pd]:byId[wd[1]].practice);return{title,body}}
 async function scheduleDaily(){
   const pr=notifPrefs();if(!window.Capacitor?.isNativePlatform?.())return false;
   try{const pend=await LocalNotifications.getPending();if(pend.notifications.length)await LocalNotifications.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});

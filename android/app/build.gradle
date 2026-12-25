@@ -16,7 +16,22 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        astronymb {
+            // Same key on every build, so new versions install over old ones (and keep your data).
+            def ks = System.getenv('ASTRONYMB_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ASTRONYMB_KEY_PASSWORD')
+                keyAlias 'astronymb'
+                keyPassword System.getenv('ASTRONYMB_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (System.getenv('ASTRONYMB_KEYSTORE')) signingConfig signingConfigs.astronymb
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

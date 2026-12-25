@@ -838,7 +838,7 @@ function goAsk(m){showView('ask');openIndex({numerology:'n',astrology:'z',connec
 let gcat='all';
 function renderGloss(){
   const qv=$('gq').value.trim().toLowerCase();
-  const items=Object.values(T).filter(t=>t.c!=='b'&&t.c!=='tx'&&!t.k.startsWith('h-')&&!t.k.startsWith('n-')&&(gcat==='all'||t.c===gcat)&&(!qv||t.t.toLowerCase().includes(qv)||t.s.toLowerCase().includes(qv))).sort((a,b)=>a.t.localeCompare(b.t));
+  const items=Object.values(T).filter(t=>t.c!=='b'&&t.c!=='tx'&&t.c!=='sky'&&!t.k.startsWith('h-')&&!t.k.startsWith('n-')&&(gcat==='all'||t.c===gcat)&&(!qv||t.t.toLowerCase().includes(qv)||t.s.toLowerCase().includes(qv))).sort((a,b)=>a.t.localeCompare(b.t));
   $('glist').innerHTML=items.length?items.map(t=>`<span class="gi"><button class="term" data-t="${t.k}">${esc(t.t)}</button>${t.he?`<span class="note" style="font-family:'Frank Ruhl Libre',serif;font-size:15px">${t.he}</span>`:''}</span>`).join(''):'<p class="note">No terms match.</p>';
 }
 $('gfil').innerHTML=[['all','All'],...Object.entries(CATS).filter(([k])=>k!=='b')].map(([k,v])=>`<button class="tab" role="tab" data-gc="${k}" aria-selected="${k==='all'}">${v}</button>`).join('');
