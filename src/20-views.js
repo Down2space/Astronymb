@@ -97,7 +97,7 @@ function renderToday(){
   h+=housesGuide(chart);
   h+=`<div class="card" style="margin-top:22px" id="notifcard"></div>`;
   h+=`<p class="note" style="margin-top:16px">Planet positions are calculated on your phone from astronomical data. Readings are symbolic prompts for reflection, not predictions.</p>`;
-  el.innerHTML=h;renderNotifCard();try{scrollHoursToNow()}catch(e){}
+  el.innerHTML=h;renderNotifCard();try{scrollHoursToNow()}catch(e){}try{fillArt()}catch(e){}
 }
 function moonSvg(ang){const r=26,c=30,k=Math.cos(ang*Math.PI/180),waxing=ang<180;const rx=Math.abs(k)*r;const lit=`M${c} ${c-r} A${r} ${r} 0 0 ${waxing?1:0} ${c} ${c+r} A${rx} ${r} 0 0 ${(k>0)===waxing?0:1} ${c} ${c-r}Z`;return `<svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="var(--panel2)" stroke="var(--line)"/><path d="${lit}" fill="#e8e1d2"/></svg>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const n=+b.dataset.day;todayDate=n===0?new Date():new Date(todayDate.getTime()+n*86400000);renderToday()});

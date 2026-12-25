@@ -6,5 +6,8 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { Geolocation } from '@capacitor/geolocation';
 window.CapGeo = Geolocation;
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
+window.CapHttp = CapacitorHttp;
+window.CapNative = Capacitor.isNativePlatform();
 import { FIREBASE_CONFIG } from './firebase-config.js';
 window.Astronomy = Astronomy;

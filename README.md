@@ -22,6 +22,7 @@ Open `www/index.html` through any local web server to test in a browser.
 - `src/10-core.js` lessons, terms, library, Tree, numerology, birth chart
 - `src/20-views.js` app views and the daily reading
 - `src/30-people.js` Firebase accounts, friends and compatibility
+- `src/28-art.js` daily art: a real public-domain image (NASA, The Met, Wikimedia Commons scans of old books) picked from the day's sky, never repeated, with a personal "Why this image"
 - `src/22-horoscope.js` day/week/month horoscopes with house placements
 - `src/45-index.js` the Index (browsable reference) and the transit explainer
 - `firestore.rules` security rules for profiles, friend codes and requests

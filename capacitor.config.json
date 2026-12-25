@@ -10,7 +10,7 @@
   },
   "plugins": {
     "LocalNotifications": {
-      "iconColor": "#C4A06A"
+      "iconColor": "#CFCCC3"
     }
   }
 }
