@@ -20,9 +20,21 @@ jobs:
           java-version: 17
       - run: npm ci
       - run: npm run build
+      - name: Package the web version for live updates
+        run: |
+          (cd www && zip -qr ../web-bundle.zip .)
+          echo "{\"version\":\"${GITHUB_SHA::8}\",\"url\":\"https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/web-bundle.zip\",\"native\":\"1\"}" > version.json
+          cat version.json
       - run: npx cap sync android
+      - name: Use the permanent signing key, if it has been added
+        env:
+          KS_B64: ${{ secrets.ASTRONYMB_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/astronymb.jks"; echo "ASTRONYMB_KEYSTORE=$RUNNER_TEMP/astronymb.jks" >> "$GITHUB_ENV"; echo "Signing with the permanent key"; else echo "No permanent key yet: using a temporary debug key"; fi
       - name: Build debug APK
         working-directory: android
+        env:
+          ASTRONYMB_KEY_PASSWORD: ${{ secrets.ASTRONYMB_KEY_PASSWORD }}
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Astronymb.apk
@@ -37,4 +49,7 @@ jobs:
           name: Astronymb (latest build)
           body: Install Astronymb.apk on an Android phone. Built automatically from the newest commit.
           prerelease: true
-          files: Astronymb.apk
+          files: |
+            Astronymb.apk
+            web-bundle.zip
+            version.json

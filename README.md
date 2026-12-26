@@ -26,6 +26,8 @@ Open `www/index.html` through any local web server to test in a browser.
 - `src/23-cycles.js` wheel of the year, decans, lunar mansions, planet phases, eclipses and the year's numbers
 - `src/27-palette.js` the day's colors and sacred-geometry shape
 - `src/29-lore.js` Symbols and Lore: gods, people, places, symbols, stars, festivals and tales
+- `src/31-friend.js` person profiles: big three, their day, colors, numbers, personality, and the two of you
+- `src/91-update.js` live updates from the latest GitHub release
 - `src/47-ar.js` sky camera (AR) in the Sky tab
 - `src/22-horoscope.js` day/week/month horoscopes with house placements
 - `src/45-index.js` the Index (browsable reference) and the transit explainer

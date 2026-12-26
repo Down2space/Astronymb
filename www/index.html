@@ -469,6 +469,20 @@ details.more>.mb>.card:first-child,details.more>.mb>section:first-child{margin-t
 .armsg{position:absolute;left:12px;right:12px;top:12px;background:rgba(0,0,0,.55);border-radius:10px;padding:8px 12px;font-size:14px;color:#fff}
 .arbar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 .arbar .note{color:#ddd;flex:1 1 100%;margin:0;font-size:12.5px}.arfov{display:flex;align-items:center;gap:6px;color:#eee;font-size:13px}.arfov input{width:120px}
+
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(18,18,24,.96);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px}.updbar span{flex:1}
+
+/* person profiles */
+.pchip[data-person]{cursor:pointer}
+.b3row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.b3{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}
+.b3 .g{font-size:30px;line-height:1;color:var(--gold)}.b3 span:last-child{font-family:Cinzel,serif;font-size:15px}
+.ppday{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--a) 22%,transparent),color-mix(in srgb,var(--b) 14%,transparent));border:1px solid var(--line)}
+.ppshape{flex:0 0 72px}.ppshape svg{width:72px;height:72px;display:block}
+.pptr{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}.pptr li{padding:8px 10px;border-radius:10px;background:var(--panel2);border-left:3px solid #8fae6e;line-height:1.5}.pptr li.friction{border-left-color:#e0604a}.pptr li.intense{border-left-color:#c8b6ff}
+.ppcols{display:grid;gap:8px}.ppcols>div{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:center}.ppcols i{grid-row:span 2;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.3)}.ppcols .note{grid-column:2}
+.b5mini{display:grid;gap:6px;margin:6px 0}.b5mini div{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px;font-size:13px}.b5mini i{display:block;height:6px;border-radius:4px;background:var(--gold)}
+.pptoday span{display:block;height:8px;border-radius:6px;margin:10px 0 4px}
 </style>
 </head>
 <body data-view="today">
