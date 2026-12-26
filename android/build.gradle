@@ -18,6 +18,8 @@ buildscript {
 apply from: "variables.gradle"
 
 allprojects {
+    // The live-update plugin asks for a WorkManager that needs Android 15 tools; 2.9.1 works with this project.
+    configurations.all { resolutionStrategy { force 'androidx.work:work-runtime:2.9.1' } }
     repositories {
         google()
         mavenCentral()
