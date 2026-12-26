@@ -3,7 +3,7 @@ const VIEWS=['today','learn','people','ask','me','library','sky','void'];
 let view='today';
 function showView(v,scroll=true){
   if(!VIEWS.includes(v))v='today';
-  view=v;document.body.dataset.view=v;
+  view=v;document.body.dataset.view=v;if(v!=='sky')try{stopAR()}catch(e){}
   document.querySelectorAll('[data-view-go]').forEach(b=>b.classList.toggle('on',b.dataset.viewGo===v||(v==='library'&&b.dataset.viewGo==='learn')));
   if(v==='today')renderToday();
   if(v==='people')renderPeople();
@@ -76,8 +76,24 @@ function renderToday(){
   const dstr=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   const wkd=d.toLocaleDateString(undefined,{weekday:'long'}),md=d.toLocaleDateString(undefined,{month:'long',day:'numeric'});
   let h=`<div class="today-head"><div><div class="hebd">${esc(hebDate(d))}</div><h1 class="dateh">${esc(wkd)}<br>${esc(md)}</h1><div class="dsub">${pn?`Personal day ${pn.pd} · `:''}the Moon in ${SIGNS[signOf(moon.lon)].n}</div></div><div class="row daynav"><button class="btn ghost small" data-day="-1">‹ Yesterday</button><button class="btn ghost small" data-day="0">Today</button><button class="btn ghost small" data-day="1">Tomorrow ›</button></div></div>`;
-  h+=dailyTop(p,d);
+  const DP=dailyParts(p,d);
+  h+=DP.hero+DP.word;
   h+=horoscopeBlock(p,d,'You','hz');
+  h+=DP.ins;
+  h+=cyclesCard(DP.D);
+  const more=(id,t,sub,body,open)=>`<details class="more" data-more="${id}"${open?' open':''}><summary><span class="mt">${t}</span><span class="ms">${sub}</span></summary><div class="mb">${body}</div></details>`;
+  h+=`<div class="moreh lbl">More for today</div>`;
+  h+=more('plans','Your plans','Tell the stars what you\u2019re doing',DP.plans);
+  h+=more('houses','Through the Houses','Love, work, friends, home, body, spirit',DP.houses);
+  h+=more('hours','Hour by hour','Planetary hours and Moon windows',DP.hours);
+  {let x='';const _h=h;h='';
+  // transits
+  h+=`<p class="note" style="margin-top:0">Each card is a ${tl('transit')}: a planet in today's sky making an angle to a planet in your birth chart. Tap a card to see what it means and why.</p>`;
+  if(!chart)h+=`<div class="empty">Add your birth date, time and city in <button class="term" data-view-go="me">Me</button> to see how today's planets touch your chart.</div>`;
+  else if(!tr.length)h+=`<p>A quiet sky for you today: no close contacts between the moving planets and your chart.</p>`;
+  else h+=`<div class="trlist">${tr.map(x=>`<div class="tr ${x.cls} tap" data-tx="${txTag(x,chart,'your',d)}" role="button" tabindex="0"><div class="trh">${esc(transitText(x))}</div><p>${esc(transitMeaning(x))}</p><div class="note">${x.a.exact.toFixed(1)}° from exact · ${x.cls==='flow'?'easy':x.cls==='friction'?'challenging':'intense'}<span class="why">Why? ›</span></div></div>`).join('')}</div>`;
+  x=h;h=_h;h+=more('transits','Your transits','Each planet touching your chart today',x)}
+  {const _h=h;h='';
   h+=`<div class="tgrid">`;
   // moon card
   h+=`<div class="card tc"><div class="note">The Moon</div><div class="moonrow">${moonSvg(ph.ang)}<div><h3>${PHASES[ph.i]}</h3><p style="margin:2px 0">${tl('p-moon','Moon')} in ${tl('z-'+SIGNS[signOf(moon.lon)].n.toLowerCase(),SIGNS[signOf(moon.lon)].g+VS+' '+SIGNS[signOf(moon.lon)].n)} · ${ph.illum}% lit</p><p class="note" style="margin:0">${PHASE_TIP[ph.i]}</p></div></div></div>`;
@@ -86,18 +102,14 @@ function renderToday(){
   // tree of the day
   h+=`<div class="card tc"><div class="note">On the Tree today</div><div class="row" style="gap:12px;align-items:center"><div class="heb" style="font-size:44px">${sef.he}</div><div><h3>${tl(sef.id)}</h3><div class="note">${d.toLocaleDateString(undefined,{weekday:'long'})} belongs to ${tl('p-'+wd[0].toLowerCase(),wd[0])}</div></div></div><p style="margin:8px 0 0">${sef.practice}</p>${om?`<p style="margin:8px 0 0"><b>Omer day ${om}:</b> ${tl(LOWER[(om-1)%7])} within ${tl(LOWER[Math.floor((om-1)/7)])}.</p>`:''}</div>`;
   h+=`</div>`;
-  // transits
-  h+=`<h2 style="margin-top:28px">Your sky today</h2><p class="note" style="margin-top:-6px">Each card is a ${tl('transit')}: a planet in today's sky making an angle to a planet in your birth chart. Tap a card to see what it means and why.</p>`;
-  if(!chart)h+=`<div class="empty">Add your birth date, time and city in <button class="term" data-view-go="me">Me</button> to see how today's planets touch your chart.</div>`;
-  else if(!tr.length)h+=`<p>A quiet sky for you today: no close contacts between the moving planets and your chart.</p>`;
-  else h+=`<div class="trlist">${tr.map(x=>`<div class="tr ${x.cls} tap" data-tx="${txTag(x,chart,'your',d)}" role="button" tabindex="0"><div class="trh">${esc(transitText(x))}</div><p>${esc(transitMeaning(x))}</p><div class="note">${x.a.exact.toFixed(1)}° from exact · ${x.cls==='flow'?'easy':x.cls==='friction'?'challenging':'intense'}<span class="why">Why? ›</span></div></div>`).join('')}</div>`;
   h+=`<div style="margin-top:22px">${skyOverview(p,d,'You')}</div><p style="margin:12px 0"><button class="btn" data-view-go="sky">See the planets in the sky above you ›</button></p>`;
   h+=`<h3 style="margin-top:22px">The sky right now</h3><div class="scroll"><table><thead><tr><th></th><th>Planet</th><th>Sign</th><th>Degree</th></tr></thead><tbody>${sky.map(s=>`<tr><td class="g">${s.g}${VS}</td><td>${tl(pkey(s),s.n)}${s.rx?' '+tl('retrograde','℞'):''}</td><td>${tl(zkey(signOf(s.lon)),SIGNS[signOf(s.lon)].g+VS+' '+SIGNS[signOf(s.lon)].n)}</td><td>${fmt(s.lon)}</td></tr>`).join('')}</tbody></table></div>`;
   if(rx.length)h+=`<p class="note">Retrograde today: ${rx.map(r=>r.n).join(', ')}.</p>`;
   h+=housesGuide(chart);
+  const x=h;h=_h;h+=more('sky','The sky and your numbers','The Moon, numbers, the Tree, every planet',x)}
   h+=`<div class="card" style="margin-top:22px" id="notifcard"></div>`;
   h+=`<p class="note" style="margin-top:16px">Planet positions are calculated on your phone from astronomical data. Readings are symbolic prompts for reflection, not predictions.</p>`;
-  el.innerHTML=h;renderNotifCard();try{scrollHoursToNow()}catch(e){}try{fillArt()}catch(e){}
+  el.innerHTML=h;renderNotifCard();el.querySelectorAll('details.more').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.open&&dt.dataset.more==='hours')try{scrollHoursToNow()}catch(e){}}));try{fillArt()}catch(e){}
 }
 function moonSvg(ang){const r=26,c=30,k=Math.cos(ang*Math.PI/180),waxing=ang<180;const rx=Math.abs(k)*r;const lit=`M${c} ${c-r} A${r} ${r} 0 0 ${waxing?1:0} ${c} ${c+r} A${rx} ${r} 0 0 ${(k>0)===waxing?0:1} ${c} ${c-r}Z`;return `<svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="var(--panel2)" stroke="var(--line)"/><path d="${lit}" fill="#e8e1d2"/></svg>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const n=+b.dataset.day;todayDate=n===0?new Date():new Date(todayDate.getTime()+n*86400000);renderToday()});

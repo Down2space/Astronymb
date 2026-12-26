@@ -173,14 +173,11 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-plan]');if
 document.addEventListener('keydown',e=>{if(e.target.id==='plantext'&&e.key==='Enter'){e.preventDefault();$('plansave').click()}});
 
 // ---- the top of Today ----
-function dailyTop(p,d){const D=dailyData(p,d),W=wordForToday(D),I=insight(D),ph=moonPhase(d),ms=SIGNS[D.ms];
-  let h=artCardHtml(D);
-  h+=`<section class="card word"><div class="lbl">Transmission for today</div><p class="whead">${esc(W.txt)}</p><div class="note">${W.x?`<button class="term" data-tx="${txTag(W.x,D.chart,'your',d)}">${esc(W.src)}</button>`:esc(W.src)} · ${PHASES[ph.i]}, ${ph.illum}% lit${D.mh?` · Moon in your ${ordinal(D.mh)} house`:''}</div></section>`;
-  h+=`<section class="card insight"><div class="er"><div><b class="emb">Carry in</b><ul>${I.E.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b class="relz">Leave outside</b><ul>${I.R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></section>`;
-  h+=plansCard(D);
-  h+=`<section class="card thh"><div class="lbl">Through the Houses</div>${(()=>{const used=new Set();return AREAS.map(A=>{const a=areaReading(D,A,used);return `<details class="area"><summary><span class="g">${A.g}${VS}</span><span>${A.t}</span><span class="asrc">${esc(a.src)} ›</span></summary><div class="ab">${a.html}</div></details>`}).join('')})()}</section>`;
-  h+=hoursCard(D);
-  if(!D.chart)h+=`<div class="empty" style="margin-top:12px">Add your birth date, time and city in <button class="term" data-view-go="me">Me</button> to make every line here personal.</div>`;
-  return h}
+function dailyParts(p,d){const D=dailyData(p,d),W=wordForToday(D),I=insight(D),ph=moonPhase(d);
+  const hero=heroHtml(D);
+  const word=`<section class="card word"><div class="lbl">Transmission for today</div><p class="whead">${esc(W.txt)}</p><div class="note">${W.x?`<button class="term" data-tx="${txTag(W.x,D.chart,'your',d)}">${esc(W.src)}</button>`:esc(W.src)} · ${PHASES[ph.i]}, ${ph.illum}% lit${D.mh?` · Moon in your ${ordinal(D.mh)} house`:''}</div></section>`;
+  const ins=`<section class="card insight"><div class="er"><div><b class="emb">Carry in</b><ul>${I.E.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b class="relz">Leave outside</b><ul>${I.R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></section>`;
+  const houses=(()=>{const used=new Set();return AREAS.map(A=>{const a=areaReading(D,A,used);return `<details class="area"><summary><span class="g">${A.g}${VS}</span><span>${A.t}</span><span class="asrc">${esc(a.src)} ›</span></summary><div class="ab">${a.html}</div></details>`}).join('')})();
+  return{D,hero,word,ins,plans:plansCard(D),houses:`<section class="card thh">${houses}</section>`,hours:hoursCard(D)}}
 
 function scrollHoursToNow(){const l=document.querySelector('.hlist'),n=l&&l.querySelector('.hrow.now');if(l)l.scrollTop=n?n.offsetTop-l.offsetTop-40:(l.querySelector('.hrow:not(.night)')||{offsetTop:l.offsetTop}).offsetTop-l.offsetTop-40}

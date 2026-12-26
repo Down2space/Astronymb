@@ -222,8 +222,8 @@ PL.forEach(p=>{const key='p-'+p.n.toLowerCase().replace(' ','-');if(p.n==='North
 HOUSE.forEach((h,i)=>add('h-'+(i+1),`House ${i+1}`,'','','z',`The ${['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'][i]} house: ${h}.`,`Planets here put their energy into this area of life. ${i===0?'It begins at your Rising sign.':i===9?'In whole-sign houses the Midheaven often, but not always, falls here.':''}`,`houses ${i===0?'rising':''} ${i<11?'h-'+(i+2):'h-1'}`));
 Object.entries(NM).forEach(([n,v])=>{const sid=S.find(s=>s.num==n);add('n-'+n,`Number ${n}`,'','','n',`${v[0]}. ${v[1]}`,'',`${sid?sid.id:''} ${+n>10?'master-numbers':'life-path'}`)});
 const CATS={k:'Kabbalah',h:'History and people',l:'Hebrew letters',s:'Sefirot',n:'Numbers',z:'Astrology'};
-function rich(s){return s.split(/\n\n/).map(p=>'<p>'+p.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,k,l)=>`<button class="term" data-t="${k}">${l||(T[k]?T[k].t:k)}</button>`).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
-const tl=(k,l)=>`<button class="term" data-t="${k}">${esc(l||T[k]?.t||k)}</button>`;
+function rich(s){return s.split(/\n\n/).map(p=>'<p>'+p.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,k,l)=>`<button class="term" data-t="${k}"${T[k]?` data-c="${T[k].c}"`:''}>${l||(T[k]?T[k].t:k)}</button>`).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
+const tl=(k,l)=>`<button class="term" data-t="${k}"${T[k]?` data-c="${T[k].c}"`:''}>${esc(l||T[k]?.t||k)}</button>`;
 
 // ================= TTS =================
 const enSay=term=>term.say||(term.ph&&!/not spoken/.test(term.ph)?term.ph.replace(/-/g,' ').toLowerCase():term.t);
@@ -247,16 +247,17 @@ function openTerm(k,push=true){
   const t=T[k];if(!t)return;
   if(push){if(dr.hidden)dstack=[];if(dstack[dstack.length-1]!==k)dstack.push(k)}
   if(t.c==='b')return openBook(k);
-  $('dback').hidden=dstack.length<2;$('dcat').textContent=CATS[t.c]||'';
+  $('dback').hidden=dstack.length<2;$('dcat').textContent=CATS[t.c]||'';$('dcat').dataset.c=t.c||'';
   const heb=t.hs||t.he;
   let h=`<div class="row" style="align-items:flex-end">${t.he?`<div class="heb">${t.he}</div>`:t.glyph?`<div class="heb">${t.glyph+VS}</div>`:''}<h2 id="dtitle">${esc(t.t)}</h2></div>`;
   if(t.ph&&t.ph!==t.t)h+=`<div class="ph">Say it: <b>${esc(t.ph)}</b></div>`;
   if(!t.html)h+=`<div class="row">${heb?`<button class="btn small say" data-say="he">▶ Hear in Hebrew</button>`:''}${t.ph&&t.ph!==t.t||!heb?`<button class="btn ghost small say" data-say="en">▶ ${heb?'Hear it spelled out':'Hear it'}</button>`:''}</div>`;
   if(t.html)h+=t.html;else h+=`<p style="font-size:17px;margin:0">${rich(t.s).replace(/^<p>|<\/p>$/g,'')}</p>`;
-  if(t.d)h+=`<details class="deep" open><summary>Go deeper</summary><div style="margin-top:8px">${rich(t.d)}</div></details>`;
+  if(t.d)h+=`<details class="deep" open><summary>${t.lore?'The deeper story':'More about it'}</summary><div style="margin-top:8px">${rich(t.d)}</div></details>`;
   if(t.c==='s'){const s=byId[t.tree];h+=`<details class="deep"><summary>In the stories</summary><div style="margin-top:8px">${rich(s.story)}</div></details><details class="deep"><summary>Practice</summary><div style="margin-top:8px">${rich(s.practice)}</div></details><details class="deep"><summary>Out of balance</summary><div style="margin-top:8px">${rich(s.shadow)}</div></details>`}
   const rel=t.r.filter(x=>T[x]&&x!==k);
-  if(rel.length)h+=`<div><div class="note" style="margin-bottom:6px">See also</div><div class="rel">${rel.map(x=>`<button class="tb" data-t="${x}">${esc(T[x].t)}</button>`).join('')}</div></div>`;
+  if(rel.length)h+=`<div><div class="note" style="margin-bottom:6px">See also</div><div class="rel">${rel.map(x=>`<button class="tb" data-t="${x}" data-c="${T[x].c}">${esc(T[x].t)}</button>`).join('')}</div></div>`;
+  if(t.lore)h+=`<div class="row" style="margin-top:6px">${loreFoot(t)}</div>`;
   h+=`<div class="row" style="margin-top:6px">${t.tree?`<button class="btn small" data-tree="${t.tree}">Show on the Tree</button>`:''}${t.path!=null?`<button class="btn small" data-tpath="${t.path}">Show path on the Tree</button>`:''}</div>`;
   $('dbody').innerHTML=h;$('dbody').scrollTop=0;
   dr.hidden=false;scrim.hidden=false;

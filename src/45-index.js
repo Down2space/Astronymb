@@ -31,6 +31,7 @@ const TOPICS=[
  {k:'n',t:'Numerology',he:'9',sub:'What each number means, and how the methods work',groups:()=>[['The numbers',Object.keys(T).filter(k=>/^n-\d+$/.test(k)).sort((a,b)=>+a.slice(2)-+b.slice(2))],['Your core numbers and methods',Object.keys(T).filter(k=>isT(k,'n')&&!/^n-\d/.test(k))]]},
  {k:'z',t:'Astrology',he:'♄︎',sub:'Planets, signs, the 12 houses, aspects and transits',groups:()=>[['Planets and points',PL.map(p=>'p-'+p.n.toLowerCase().replace(' ','-')).filter(k=>T[k])],['The 12 signs',SIGNS.map(z=>'z-'+z.n.toLowerCase())],['The 12 houses',HOUSE.map((h,i)=>'h-'+(i+1))],['Aspects and transits',ASTRO_TX.filter(k=>T[k])],['Ideas and history',Object.keys(T).filter(k=>isT(k,'z')&&!/^(p-|z-|h-|asp-)/.test(k)&&!ASTRO_TX.includes(k))]]},
  {k:'p',t:'Personality and color',he:'◐',sub:'The 16 types, the nine Enneagram types and favorite colors',groups:()=>[['16 personality types',['types16',...Object.keys(TYPES16).map(x=>'ty-'+x.toLowerCase())]],['Enneagram',['enneagram',...Object.keys(ENNEA).map(n=>'en-'+n)]],['Colors',['colors',...COLORS.map(c=>'co-'+c[0])]]]},
+ {k:'lore',t:'Symbols and Lore',he:'☉︎',sub:'Gods and spirits, people, sacred places, symbols, stars, festivals and tales from cultures around the world',groups:()=>Object.entries(LCATS).map(([c,n])=>[n,LORE.filter(k=>T[k]&&T[k].c===c).sort((a,b)=>T[a].t.localeCompare(T[b].t))])},
  {k:'h',t:'History and people',he:'⌛︎',sub:'Timelines of each tradition, and the people who shaped them',custom:'history'},
  {k:'les',t:'Lessons',he:'¶',sub:'Longer explanations, written in plain words, track by track',custom:'lessons'},
  {k:'b',t:'Books',he:'❧',sub:'Old and new books, summarized',groups:()=>[['Old books (public domain)',BOOKS.filter(b=>b[4]==='old').map(b=>b[0])],['Newer books',BOOKS.filter(b=>b[4]!=='old').map(b=>b[0])]]},
@@ -38,7 +39,7 @@ const TOPICS=[
 ];
 let idxAt='home',idxQ='';
 function entryRow(k){const t=T[k];if(!t)return'';const mark=t.swatch?`<i class="sw" style="background:${t.swatch}"></i>`:t.he?`<span class="ihe">${t.he}</span>`:t.glyph?`<span class="ihe">${t.glyph+VS}</span>`:'';
-  return `<button class="irow" data-t="${k}">${mark}<span class="itx"><b>${esc(t.t)}</b><span>${esc(t.c==='b'?(t.by+' · '+t.yr):first(t.s))}</span></span><span class="ichev">›</span></button>`}
+  return `<button class="irow" data-t="${k}"${t.lore?` data-c="${t.c}"`:''}>${t.lore?'<i class="ldot"></i>':mark}<span class="itx"><b>${esc(t.t)}</b><span>${esc(t.c==='b'?(t.by+' · '+t.yr):first(t.s))}</span></span><span class="ichev">›</span></button>`}
 function openIndex(k){idxAt=k||'home';idxQ='';renderIndex();const o=$('index');o&&o.scrollIntoView({block:'start'})}
 function renderIndex(){
   const el=$('indexout');if(!el)return;const top=TOPICS.find(x=>x.k===idxAt);
@@ -53,7 +54,7 @@ function renderIndex(){
     h+=Object.entries(ERAS).map(([k,E])=>`<h3 class="cmph">${names[k]}</h3><ol class="itime">${E.map(e=>`<li><div class="iy">${esc(e.y)}</div><div><b>${esc(e.t)}</b>${rich(e.s)}</div></li>`).join('')}</ol>`).join('');
     h+=`<h3 class="cmph">People, texts and movements</h3><div class="ilist">${Object.keys(T).filter(k=>isT(k,'h')).sort((a,b)=>T[a].t.localeCompare(T[b].t)).map(entryRow).join('')}</div>`}
   else if(top.custom==='lessons'){h+=TRACK_ORDER.map(tk=>`<h3 class="cmph">${esc(TRACKS[tk].t)}</h3><p class="note" style="margin-top:-4px">${esc(TRACKS[tk].sub)}</p><div class="ilist">${TRACKS[tk].lessons.map(l=>`<button class="irow" data-idxlesson="${l.id}"><span class="itx"><b>${esc(l.t)}</b><span>${esc(l.sub||'')}${l.min?' · '+l.min+' min':''}</span></span><span class="ichev">›</span></button>`).join('')}</div>`).join('')}
-  else h+=top.groups().filter(([,ks])=>ks.length).map(([g,ks])=>`<h3 class="cmph">${esc(g)}</h3><div class="ilist">${ks.map(entryRow).join('')}</div>`).join('');
+  else{if(top.k==='lore')h+=`<div class="lorekey">${Object.entries(LCATS).map(([c,n])=>`<span data-c="${c}">${esc(n)}</span>`).join('')}</div>`;h+=top.groups().filter(([,ks])=>ks.length).map(([g,ks])=>`<h3 class="cmph">${esc(g)}</h3><div class="ilist">${ks.map(entryRow).join('')}</div>`).join('')}
   el.innerHTML=h;bindIdxQ();
 }
 function bindIdxQ(){const i=$('idxq');if(!i)return;i.addEventListener('input',()=>{idxQ=i.value;const pos=i.selectionStart;renderIndex();const j=$('idxq');j.focus();try{j.setSelectionRange(pos,pos)}catch(e){}})}

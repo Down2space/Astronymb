@@ -51,6 +51,7 @@ function windowEvents(start,days){
     prev=sky}
   // lunations
   try{const A=window.Astronomy;let q=A.SearchMoonQuarter(new Date(start.getTime()-86400000));for(let k=0;k<12;k++){const t=q.time.date;if(t>new Date(start.getTime()+days*86400000+43200000))break;if(t>=new Date(start.getTime()-43200000)){const moonLon=A.Ecliptic(A.GeoVector('Moon',q.time,true)).elon;ev.push({d:t,type:'phase',q:q.quarter,txt:`${['New Moon','First quarter Moon','Full Moon','Last quarter Moon'][q.quarter]} in ${zLink(moonLon)}`,lon:moonLon})}q=A.NextMoonQuarter(q)}}catch(e){console.warn(e)}
+  try{const rr=x=>rich(x).replace(/^<p>|<\/p>$/g,'');comingUp(start,days).filter(e=>['wheel','eclipse','year'].includes(e.type)).forEach(e=>ev.push({d:e.d,type:e.type,lon:e.w?e.w.lon:nowSky(e.d)[1].lon,txt:rr(e.txt),pis:e.w?rr(cap(e.w.t)+': '+e.w.lore):e.type==='eclipse'?rr('Eclipses fall near the Moon\u2019s nodes, the [[dragon|Dragon\u2019s Head and Tail]] that India calls [[rahu-ketu|Rahu and Ketu]]: endings and beginnings arrive faster than planned.'):''}))}catch(e){console.warn(e)}
   return ev.sort((a,b)=>a.d-b.d);
 }
 function peakTransits(chart,start,days,planets){
@@ -86,6 +87,8 @@ function monthReading(p,d,who){
   const ev=windowEvents(start,days);
   const lun=ev.filter(e=>e.type==='phase'&&(e.q===0||e.q===2));
   if(lun.length)h+=`<h3 class="cmph">New and full Moons</h3>${lun.map(e=>{const hh=houseOf(chart,e.lon);return `<div class="tr ${e.q===0?'flow':'intense'}"><div class="trh">${fmtD(e.d)} · ${e.txt}</div><p>${hh?`In ${yr} ${hLink(hh)}, the house of ${HSHORT[hh-1]}. `:''}${e.q===0?'A new beginning: set an intention for this part of life and take one small first step.':'A culmination: what has been building here comes into the light. See it clearly, finish, and let go of what is done.'}</p>${hh?`<p class="note">${HLONG[hh-1]}</p>`:''}</div>`}).join('')}`;
+  const fest=ev.filter(e=>['wheel','eclipse','year'].includes(e.type));
+  if(fest.length)h+=`<h3 class="cmph">Seasons, festivals and eclipses</h3>${fest.map(e=>`<div class="tr intense"><div class="trh">${fmtD(e.d)} · ${e.txt}</div>${e.pis?`<p>${e.pis}</p>`:''}</div>`).join('')}`;
   const slow=peakTransits(chart,start,days,['Mars','Jupiter','Saturn','Uranus','Neptune','Pluto']).slice(0,4);
   if(slow.length)h+=`<h3 class="cmph">The big influences</h3>${slow.map(x=>{const th=houseOf(chart,x.t.lon),nh=houseOf(chart,x.n.lon);return `<div class="tr ${x.cls} tap" data-tx="${txTag(x,chart,yr,x.d)}" role="button" tabindex="0"><div class="trh">${x.t.g}${VS} ${x.t.n} ${x.a.name} ${yr} ${x.n.n==='Ascendant'?'Rising sign':x.n.n} · strongest ${fmtD(x.d)}</div><p>${esc(mfor(x,yr,1))}</p>${th?`<p class="note">${x.t.n} moves through ${yr} ${hLink(th)} (${HSHORT[th-1]}) and touches ${yr} ${x.n.n==='Ascendant'?'Rising sign':x.n.n}, which sits in ${yr} ${hLink(nh)} (${HSHORT[nh-1]}).</p>`:''}</div>`}).join('')}`;
   else if(chart)h+=`<p>No slow-planet contacts this month: a steady month to build on.</p>`;

@@ -23,6 +23,10 @@ Open `www/index.html` through any local web server to test in a browser.
 - `src/20-views.js` app views and the daily reading
 - `src/30-people.js` Firebase accounts, friends and compatibility
 - `src/28-art.js` daily art: a real public-domain image (NASA, The Met, Wikimedia Commons scans of old books) picked from the day's sky, never repeated, with a personal "Why this image"
+- `src/23-cycles.js` wheel of the year, decans, lunar mansions, planet phases, eclipses and the year's numbers
+- `src/27-palette.js` the day's colors and sacred-geometry shape
+- `src/29-lore.js` Symbols and Lore: gods, people, places, symbols, stars, festivals and tales
+- `src/47-ar.js` sky camera (AR) in the Sky tab
 - `src/22-horoscope.js` day/week/month horoscopes with house placements
 - `src/45-index.js` the Index (browsable reference) and the transit explainer
 - `firestore.rules` security rules for profiles, friend codes and requests

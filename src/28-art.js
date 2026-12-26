@@ -11,7 +11,8 @@ const NASA_EL={Fire:['solar flare','solar prominence','supernova remnant','star 
 const NASA_PL={Sun:['solar dynamics observatory sun','total solar eclipse'],Moon:['full moon','lunar orbiter','earthrise'],Mercury:['mercury messenger'],Venus:['venus magellan','transit of venus'],Mars:['mars rover panorama','mars dunes','olympus mons'],Jupiter:['jupiter juno','great red spot'],Saturn:['saturn cassini rings','saturn'],Uranus:['uranus voyager'],Neptune:['neptune voyager','triton'],Pluto:['pluto new horizons','charon']};
 const NASA_MAN=['apollo astronaut lunar surface','gemini spacewalk','apollo geology training arizona','astronaut desert training','mercury astronaut','apollo footprint','pressure suit test','lunar module astronaut','apollo eva'];
 const NASA_LAND=['mars panorama','arizona geology field training','antarctica meteorite','volcano from space','mars sand dunes','lunar crater','meteor crater arizona','death valley'];
-const SIGN_MET=[['ram',[10,13,3]],['bull',[3,10,13]],['twins',[13,5]],['scarab',[10]],['lion',[3,10,13]],['goddess',[13,10]],['scales',[10,13]],['scorpion',[3,10]],['horse',[13,3,5]],['goat',[3,13]],['vessel',[10,13,5]],['fish',[10,13,5]]];
+const SIGN_MET=[[['ram',[10,13,3]],['Amun',[10]]],[['bull',[3,10,13]],['Apis',[10]]],[['Dioscuri',[13]],['twins',[5,13]]],[['scarab',[10]],['crab',[13,5]]],[['lion',[3,10,13]],['sphinx',[10,13]]],[['Demeter',[13]],['Isis',[10]]],[['balance',[13,10]],['Maat',[10]]],[['scorpion',[3,10]],['Serket',[10]]],[['centaur',[13]],['horse',[13,3]]],[['goat',[3,13]],['ibex',[3]]],[['amphora',[13]],['libation',[13,3]]],[['fish',[10,13,5]],['dolphin',[13]]]];
+const EG_PL={Sun:'Ra',Moon:'Thoth',Mercury:'Thoth',Venus:'Hathor',Mars:'Horus',Jupiter:'Amun',Saturn:'Osiris',Uranus:'Nut',Neptune:'Nun',Pluto:'Anubis'};
 const PL_MET={Sun:[['sun',[10,5]],['falcon',[10]]],Moon:[['crescent',[3,14]],['Thoth',[10]]],Mercury:[['Hermes',[13]],['ibis',[10]]],Venus:[['Aphrodite',[13]],['Hathor',[10]]],Mars:[['warrior',[13,3]],['helmet',[13]]],Jupiter:[['Zeus',[13]],['eagle',[13,3]]],Saturn:[['sarcophagus',[10,13]],['Kronos',[13]]],Uranus:[['astrolabe',[14]],['celestial',[14]]],Neptune:[['Poseidon',[13]],['dolphin',[13]]],Pluto:[['Osiris',[10]],['Anubis',[10]]]};
 const MET_PHOTO=['temple','pyramid','sphinx','Karnak','Philae','obelisk','ruins','colossus','Thebes','Baalbek','Luxor','Abu Simbel'];
 const ARTBAD=/\b(press|conference|logo|chart|graph|diagram|meeting|briefing|award|ceremony|headshot|infographic|illustration|artist'?s? concept|rendering|animation|poster|patch|emblem|portrait|official photo|group photo|signing|visit|tour)\b/i;
@@ -57,6 +58,8 @@ const SYM=[
  [/\b(eye|wedjat|udjat)\b/i,'The eye','the Eye of Horus, made whole again after being torn: healing and clear sight'],
  [/\b(astrolabe|celestial|globe|zodiac)\b/i,'The star instrument','a tool for reading the sky by hand, the same work this app does for you'],
 ];
+const SYMLORE={'The lion':'lion','The scarab':'scarab','The scales':'maat','The scorpion':'scorpion-symbol','The falcon':'horus','Thoth, or Hermes,':'thoth','Venus':'aphrodite','Mars':'ares','Jupiter':'zeus','Saturn':'kronos','The underworld guide':'anubis','The sea':'poseidon','Sudden light':'ouranos','The Moon':'selene','The Sun':'ra','A galaxy':'milky-way','The pyramid':'giza','The temple':'karnak','The serpent':'serpent','The eye':'eye-of-horus','The star instrument':'uraniborg','The goddess with grain':'persephone','The bull':'aldebaran','The desert':'set','A dying star':'phoenix','The water-bearer\u2019s jar':'ouranos','The fish':'fomalhaut','The archer':'zeus','The goat':'kronos','The ram':'ares','The twins':'hermes'};
+SYM.forEach(x=>{x[4]=SYMLORE[x[1]]||null});
 const ELREASON={Fire:'the realm of light and heat',Water:'the deep places: night, water and the inner tides',Air:'the open sky and the thin edge of the air',Earth:'stone, dust and solid ground'};
 
 
@@ -113,36 +116,41 @@ async function metPick(q,dept,r,used){
     return{id,src:'met',img:o.primaryImageSmall,title:(o.title||'').trim(),date:o.objectDate||'',place:[o.culture,o.period,o.country].filter(Boolean).join(', ')||o.department||'',kw:[o.objectName,o.medium,(o.tags||[]).map(t=>t.term).join(' ')].filter(Boolean).join(' '),desc:'',link:o.objectURL||`https://www.metmuseum.org/art/collection/search/${n}`,q,dept}}
   return null}
 
-function artPlan(D){const r=rng(dkey(D.d)+'|art|'+((D.p&&D.p.name)||'')+'|'+((D.p&&D.p.date)||''));const ph=moonPhase(D.d);
-  const top=D.tr.find(x=>x.t.n!=='Moon');const sg=SIGNS[D.ms];const pl=top?top.t.n:sg.r.split(' ')[0];
-  const big=ph.illum>=97||ph.illum<=3||!!(top&&top.cls==='intense');
-  const x=r();const kind=x<.24?'space':x<.42?'ancient':x<.56?'man':x<.66?'land':x<.76?'photo':'book';
-  return{r,ph,top,pl,el:sg.el,sg,ms:D.ms,big,kind,blend:big||r()<.25}}
+function artThread(D){const top=D.tr.find(x=>x.t.n!=='Moon')||D.tr[0];if(!top||!D.chart)return null;
+  const np=pointsOf(D.chart).find(p=>p.n===top.n.n);const ns=np?signOf(np.lon):signOf(pointsOf(D.chart).find(p=>p.n==='Sun').lon);
+  return{x:top,tp:top.t.n,n:top.n.n,ns,asp:top.a.name==='opposite'?'opposite':top.a.name,cls:top.cls}}
+function artPlan(D){const r=rng(dkey(D.d)+'|art|'+((D.p&&D.p.name)||'')+'|'+((D.p&&D.p.date)||'')+'|'+((D.p&&D.p.time)||''));const ph=moonPhase(D.d);
+  const th=artThread(D);const sg=SIGNS[D.ms];const tp=th?th.tp:sg.r.split(' ')[0];const ns=th?th.ns:D.ms;
+  const big=ph.illum>=97||ph.illum<=3||!!(th&&th.cls==='intense');
+  const pref={Sun:'space',Moon:'space',Mercury:'ancient',Venus:'ancient',Mars:'ancient',Jupiter:'book',Saturn:'photo',Uranus:'man',Neptune:'land',Pluto:'land'}[tp]||'ancient';
+  const x=r();const kind=big&&(ph.illum>=97||ph.illum<=3)&&x<.5?'space':x<.55?pref:x<.75?'book':x<.87?(pref==='space'?'ancient':'space'):['man','land','photo'][Math.floor(r()*3)];
+  return{r,ph,th,tp,ns,pl:tp,el:SIGNS[ns].el,ms:D.ms,big,kind,blend:big||r()<.3}}
 
-// Ask one source for a photo of a given kind, trying a few searches before giving up.
-async function artFetchKind(kind,P,used){const r=P.r;const tries=[];
-  if(kind==='space'){const pq=NASA_PL[P.pl]||[];const usePl=pq.length&&r()<.55;(usePl?shuffle(r,pq.slice()).map(q=>[q,'planet']):[]).concat(shuffle(r,NASA_EL[P.el].slice()).map(q=>[q,'element'])).forEach(([q,w])=>tries.push(['n',q,'',w]))}
+// Ask one source for a picture tied to today's thread: the moving planet and the sign of the natal point it touches.
+async function artFetchKind(kind,P,used){const r=P.r;const tries=[];const nsw=SIGN_MET[P.ns],pw=PL_MET[P.tp]||[];
+  if(kind==='space'){const fullNew=P.ph.illum>=97?['full moon']:P.ph.illum<=3?['new moon','earthshine']:[];
+    [...(P.tp==='Moon'?fullNew:[]),...shuffle(r,(NASA_PL[P.tp]||[]).slice())].forEach(q=>tries.push(['n',q,'','planet']));shuffle(r,NASA_EL[P.el].slice()).forEach(q=>tries.push(['n',q,'','element']))}
   if(kind==='man')shuffle(r,NASA_MAN.slice()).forEach(q=>tries.push(['n',q,'','man']));
   if(kind==='land')shuffle(r,NASA_LAND.slice()).forEach(q=>tries.push(['n',q,'','land']));
-  if(kind==='ancient'){const s=SIGN_MET[P.ms],p=PL_MET[P.pl]||[];const a=[[s[0],s[1],'sign'],...p.map(x=>[x[0],x[1],'planet'])];(r()<.5?a:a.reverse()).forEach(([q,ds,why])=>tries.push(['m',q,rpick(r,ds),why]))}
+  if(kind==='ancient'){const e=rpick(r,nsw),p2=pw.length?rpick(r,pw):null;
+    if(p2)tries.push(['m',`${e[0]} ${p2[0]}`,rpick(r,e[1]),'both']);tries.push(['m',e[0],rpick(r,e[1]),'sign']);if(p2)tries.push(['m',p2[0],rpick(r,p2[1]),'planet']);const e2=nsw.find(z=>z!==e);if(e2)tries.push(['m',e2[0],rpick(r,e2[1]),'sign'])}
   if(kind==='photo')shuffle(r,MET_PHOTO.slice()).forEach(q=>tries.push(['m',q,19,'photo']));
-  if(kind==='book'){const pool=[];ARTBOOKS.forEach(B=>{let w=B.w;if(B.moon&&(P.pl==='Moon'||P.pl==='Neptune'||P.pl==='Venus'||P.el==='Water'))w+=3;for(let i=0;i<w;i++)pool.push(B)});
-    const order=[...new Set(shuffle(r,pool))];for(const B of order.slice(0,4)){const extra=B.tarot?(TAROT[P.pl]||''):B.sign?CONST[P.ms]:'';
-      try{const it=await commonsPick(B,extra,r,used);if(it){it.why='book';it.kind='book';return it}}catch(e){if(e&&e.name==='AbortError')throw e}}
+  if(kind==='book'){const pool=[];ARTBOOKS.forEach(B=>{let w=B.w;if(B.moon&&(P.tp==='Moon'||P.tp==='Neptune'||P.tp==='Venus'||P.el==='Water'))w+=3;for(let i=0;i<w;i++)pool.push(B)});
+    const order=[...new Set(shuffle(r,pool))];for(const B of order.slice(0,4)){const extra=B.tarot?(TAROT[P.tp]||''):B.sign?CONST[P.ns]:B.k==='budge'?(EG_PL[P.tp]||''):B.k==='hall'?nsw[0][0]:'';
+      try{const it=await commonsPick(B,extra,r,used);if(it){it.why=B.tarot?'tarot':B.sign?'const':'book';it.kind='book';return it}}catch(e){if(e&&e.name==='AbortError')throw e}}
     return null}
-  const qs=tries.slice(0,4);
-  for(const [s,q,dept,why] of qs){try{const it=s==='n'?await nasaPick(q,r,used):await metPick(q,dept,r,used);if(it){it.why=why;it.kind=kind;return it}}catch(e){if(e&&e.name==='AbortError')throw e}}
+  for(const [s,q,dept,why] of tries.slice(0,5)){try{const it=s==='n'?await nasaPick(q,r,used):await metPick(q,dept,r,used);if(it){it.why=why;it.kind=kind;return it}}catch(e){if(e&&e.name==='AbortError')throw e}}
   return null}
 
-async function artForDay(D){const key=dkey(D.d);const cache=artGet(ART_KEY,{});if(cache[key])return cache[key];
+async function artForDay(D){const key=dkey(D.d)+'|'+((D.p&&D.p.date)||'')+'|'+((D.p&&D.p.time)||'');const cache=artGet(ART_KEY,{});if(cache[key])return cache[key];
   if(typeof navigator!=='undefined'&&navigator.onLine===false)return null;
   const P=artPlan(D),used=artGet(ART_USED,{});
-  const first=await artFetchKind(P.kind,P,used);if(!first)return null;
+  let first=await artFetchKind(P.kind,P,used);if(!first&&P.kind!=='ancient')first=await artFetchKind('ancient',P,used);if(!first)return null;
   const items=[first];
-  if(P.blend){const sky=['space','man','land'].includes(P.kind);const other=sky?(['ancient','photo','book'][Math.floor(P.r()*3)]):(P.r()<.6?'space':'land');
+  if(P.blend){const sky=first.src==='nasa';const other=sky?(P.r()<.65?'ancient':'book'):'space';
     const u2=Object.assign({},used,{[first.id]:1});
     for(let i=0;i<3&&items.length<2;i++){const b=await artFetchKind(other,P,u2).catch(()=>null);if(!b)break;const pair=[first.id,b.id].sort().join('+');if(used['p:'+pair]){u2[b.id]=1;continue}items.push(b)}}
-  const rec={items,pl:P.pl,el:P.el,ms:P.ms,big:P.big,kind:P.kind};
+  const rec={items,tp:P.tp,ns:P.ns,ms:P.ms,big:P.big,kind:P.kind,th:P.th?{tp:P.th.tp,n:P.th.n,ns:P.th.ns,asp:P.th.asp,cls:P.th.cls}:null};
   items.forEach(it=>used[it.id]=dkey(D.d));if(items.length>1)used['p:'+items.map(i=>i.id).sort().join('+')]=key;artSet(ART_USED,used);
   const keys=Object.keys(cache).sort();while(keys.length>60)delete cache[keys.shift()];cache[key]=rec;artSet(ART_KEY,cache);return rec}
 
@@ -159,38 +167,52 @@ function artPersonal(D,pl,r){const n=artNatal(D.chart,pl);if(!n)return'';const h
 function artNatal(chart,pl){if(!chart)return null;const p=pointsOf(chart).find(x=>x.n===pl);if(!p)return null;return{sign:SIGNS[signOf(p.lon)],h:houseOf(chart,p.lon)}}
 function artShort(it){const t=it.title.replace(/\s+/g,' ');return t.length>70?t.slice(0,67).replace(/\s\S*$/,'')+'\u2026':t}
 
-function artWhy(rec,D){const rr=rng(dkey(D.d)+'|why|'+rec.items.map(i=>i.id).join('+'));const sg=SIGNS[rec.ms],top=D.tr.find(x=>x.t.n!=='Moon'),out=[];const seen=new Set();
-  rec.items.forEach((it,ix)=>{let w='';
-    const what=`<b>${esc(artShort(it))}</b>${it.date?`, ${esc(it.date)}`:''}${it.place?` (${esc(it.place)})`:''}.`;
-    if(it.why==='planet')w=top?`Today\u2019s strongest pull is ${esc(top.t.n)} ${esc(top.a.name==='opposite'?'opposite':top.a.name)} your ${esc(top.n.n==='Ascendant'?'Rising sign':top.n.n)}, so the search went into ${esc(rec.pl)}\u2019s own territory.`:`The Moon is in ${sg.n}, ruled by ${esc(rec.pl)}, so the search went into ${esc(rec.pl)}\u2019s territory.`;
-    else if(it.why==='element')w=`The Moon is in ${sg.n}, a ${sg.el} sign, so today\u2019s picture comes from ${ELREASON[sg.el]}.`;
-    else if(it.why==='sign')w=`The Moon is walking through ${sg.n}, so the search went looking for ${sg.n}\u2019s old emblem in the ancient world.`;
-    else if(it.why==='man')w=`A lone traveler for a day about ${esc(sg.k)}: the Moon is in ${sg.n}, and this is the part of the journey you take by yourself.`;
-    else if(it.why==='land')w=`Strange ground, seen where few people ever stand, for ${/^[AEIOU]/.test(sg.el)?'an':'a'} ${sg.el} Moon in ${sg.n}. ${sg.el} signs belong to ${ELREASON[sg.el]}.`;
-    else if(it.why==='book')w=`From your shelf: <i>${esc(it.book.book)}</i> (${esc(it.book.by)}), ${esc(it.book.note)}. It was opened today because the Moon is in ${sg.n}${top?` and ${esc(top.t.n)} is touching your ${esc(top.n.n==='Ascendant'?'Rising sign':top.n.n)}`:''}.`;
-    else if(it.why==='photo')w=`A photograph of something people built for the sky, chosen on a day the Moon is in ${sg.n} to ask what in your life is built to last.`;
-    let s=`<p>${ix?'Laid over it: ':(it.src==='book'?'This page shows ':'This is ')}${what} ${w}</p>`;
-    artSymbols(it).forEach(S=>{const sp=S[3]&&S[3].pl;if(seen.has(S[1])||[...seen].filter(x=>!x.startsWith('pl:')).length>=2||(sp&&seen.has('pl:'+sp)))return;seen.add(S[1]);if(sp)seen.add('pl:'+sp);let line=`<p><b>${esc(S[1])}</b> is ${esc(S[2])}.`;const L=S[3]||{};
+const NPRON=n=>n==='Ascendant'?'Rising sign':n==='Midheaven'?'Midheaven':n;
+function artWhy(rec,D){const rr=rng(dkey(D.d)+'|why|'+rec.items.map(i=>i.id).join('+'));const th=rec.th,out=[];const seen=new Set();
+  const nsS=th?SIGNS[th.ns]:SIGNS[rec.ms],tpK='p-'+(th?th.tp:rec.tp).toLowerCase();
+  const thread=th?`Today ${tl(tpK,thn(th.tp))} is ${tl('asp-'+(th.asp==='opposite'?'opposite':th.asp),th.asp)} your natal ${esc(NPRON(th.n))}, which sits in ${tl('z-'+nsS.n.toLowerCase(),nsS.n)}.`:`Today the Moon is in ${tl('z-'+SIGNS[rec.ms].n.toLowerCase(),SIGNS[rec.ms].n)}.`;
+  rec.items.forEach((it,ix)=>{let w='';const what=`<b>${esc(artShort(it))}</b>${it.date?`, ${esc(it.date)}`:''}${it.place?` (${esc(it.place)})`:''}.`;
+    if(it.why==='planet')w=th?`It shows ${thn(th.tp)} itself, the planet moving through your chart today.`:`It shows the sky\u2019s main player today.`;
+    else if(it.why==='element')w=`${nsS.n} is ${/^[AEIOU]/.test(nsS.el)?'an':'a'} ${nsS.el.toLowerCase()} sign, so the picture comes from ${ELREASON[nsS.el]}.`;
+    else if(it.why==='sign')w=`It carries the old emblem of ${nsS.n}, the sign of the part of you being touched today.`;
+    else if(it.why==='both')w=`It joins the emblem of ${nsS.n} (where your ${esc(NPRON(th?th.n:'Sun'))} lives) with a symbol of ${thn(th?th.tp:rec.tp)} (who is visiting it today).`;
+    else if(it.why==='man')w=`A lone traveler, because ${th?thn(th.tp):'today\u2019s sky'} asks for the part of the journey you make by yourself.`;
+    else if(it.why==='land')w=`Strange, distant ground: ${th?thn(th.tp):'the sky'} pulls you toward what is unfamiliar.`;
+    else if(it.why==='photo')w=`Something people built for the sky long ago: ${th?thn(th.tp):'the day'} asks what in your life is built to last.`;
+    else if(it.why==='tarot')w=`The tarot card that belongs to ${thn(th?th.tp:rec.tp)} in the old correspondences.`;
+    else if(it.why==='const')w=`The constellation of ${nsS.n}, drawn as people learned it by candlelight two centuries ago.`;
+    else if(it.why==='book')w=`An old engraving chosen for ${nsS.n} and ${thn(th?th.tp:rec.tp)}.`;
+    out.push(`<p>${ix?'Laid over it: ':''}${what} ${w}</p>`);
+    artSymbols(it).forEach(S=>{const sp=S[3]&&S[3].pl;if(seen.has(S[1])||[...seen].filter(x=>!x.startsWith('pl:')).length>=2||(sp&&seen.has('pl:'+sp)))return;seen.add(S[1]);if(sp)seen.add('pl:'+sp);
+      let line=`<p><b>${esc(S[1])}</b> is ${esc(S[2])}.`;const L=S[3]||{};
       if(L.pl&&D.chart){const pt=artPersonal(D,L.pl,rr);if(pt)line+=' '+esc(pt)}
       else if(L.sign!=null&&D.chart){const pts=pointsOf(D.chart).filter(p=>['Sun','Moon','Ascendant'].includes(p.n)&&signOf(p.lon)===L.sign);if(pts.length)line+=` ${SIGNS[L.sign].n} is your ${pts.map(p=>p.n==='Ascendant'?'Rising sign':p.n+' sign').join(' and ')}, so this one is about you directly.`}
-      out.push(s);s='';out.push(line+'</p>')});
-    if(s)out.push(s)});
-  if(rec.items.length>1){const a=rec.items[0],b=rec.items[1];const skyFirst=a.src==='nasa';const bookIn=rec.items.some(i=>i.src==='book');
-    out.push(`<p>Two exposures on one frame: ${bookIn?'a page from an old book and the real sky':skyFirst?'the sky over the old stone':'old stone under the sky'}. That\u2019s the oldest idea in astrology, as above, so below. ${rec.big?'Today is a big sky day, so the two worlds are shown together: ':''}What\u2019s moving overhead today is meant to land in something you can touch${D.chart&&top?`, and for you that means ${esc((typeof NAREA!=='undefined'&&NAREA[top.n.n])||'your own life')}`:''}.</p>`)}
+      if(S[4])line+=` ${tl(S[4],'Read the lore \u203a')}`;out.push(line+'</p>')})});
+  out.unshift(`<p>${thread}</p>`);
+  if(rec.items.length>1)out.push(`<p>Two images on one frame, the sky and the old world laid together: as above, so below. What moves overhead today is meant to land in something you can touch${th?`, and for you that means ${esc((typeof NAREA!=='undefined'&&NAREA[th.n])||'your own life')}`:''}.</p>`);
   return out.join('')}
 
-function artFallback(D){const ph=moonPhase(D.d);let st='';const r=rng(dkey(D.d)+'stars');for(let i=0;i<70;i++)st+=`<circle cx="${(r()*390).toFixed(1)}" cy="${(r()*340).toFixed(1)}" r="${(r()<.08?1.2:.3+r()*.6).toFixed(2)}" fill="#fff" opacity="${(.25+r()*.75).toFixed(2)}"/>`;
-  return `<svg class="artsvg" viewBox="0 0 390 340" preserveAspectRatio="xMidYMid slice">${st}<g transform="translate(150 125) scale(1.5)">${moonSvg(ph.ang).replace(/<\/?svg[^>]*>/g,'')}</g></svg>`}
+function artFallback(D,noMoon){const ph=moonPhase(D.d);let st='';const r=rng(dkey(D.d)+'stars');for(let i=0;i<70;i++)st+=`<circle cx="${(r()*390).toFixed(1)}" cy="${(r()*260).toFixed(1)}" r="${(r()<.08?1.2:.3+r()*.6).toFixed(2)}" fill="#fff" opacity="${(.25+r()*.75).toFixed(2)}"/>`;
+  return `<svg class="artsvg" viewBox="0 0 390 260" preserveAspectRatio="xMidYMid slice">${st}${noMoon?'':`<g transform="translate(160 90) scale(1.2)">${moonSvg(ph.ang).replace(/<\/?svg[^>]*>/g,'')}</g>`}</svg>`}
 
-let ART_D=null;
-function artCardHtml(D){ART_D=D;return `<section class="card art"><figure class="artfig"><div class="artimg" id="artimg">${artFallback(D)}<div class="artmsg">Tuning in\u2026</div></div><div class="artfx"></div></figure><div class="artcap" id="artcap"></div><details class="artwhy" open><summary><span class="lbl">Why this image</span></summary><div id="artwhy" class="note">The picture for today is on its way.</div></details></section>`}
-async function fillArt(){const D=ART_D;if(!D)return;const box=document.getElementById('artimg');if(!box)return;const key=dkey(D.d);
+let ART_D=null,ART_REC=null,ART_P=null;
+const hasBirth=p=>!!(p&&p.date&&p.time&&!p.unk);
+function heroHtml(D){ART_D=D;ART_REC=null;const P=dayPalette(D);ART_P=P;applyPalette(P);
+  const dots=[P.c1,P.c2,P.c3].map(c=>`<i style="background:${c}"></i>`).join('');
+  if(!hasBirth(D.p))return `<section class="hero locked"><div class="artimg">${artFallback(D,1)}</div><div class="herotint"></div>${shapeSvg(P.n,P.c2,'heroshape')}<div class="herolock"><p>Your daily image begins once your birth date and time are saved. Every picture, color and shape is then chosen for your chart and your day.</p><button class="btn small" data-view-go="me">Add my birth details</button></div></section>`;
+  return `<section class="hero" data-hero role="button" tabindex="0" aria-label="Today's image. Tap for its meaning."><div class="artimg" id="artimg">${artFallback(D)}<div class="artmsg">Tuning in\u2026</div></div><div class="herotint"></div>${shapeSvg(P.n,P.c2,'heroshape')}<div class="herocap"><span class="hdots">${dots}</span><span>${esc(P.words.join(' \u00b7 '))}</span><span class="hinfo">\u24d8</span></div></section>`}
+function openHero(){const D=ART_D,P=ART_P;if(!D||!P)return;let h='';
+  if(ART_REC){h+=`<h3>The image</h3>${artWhy(ART_REC,D)}<p class="note">${ART_REC.items.map(it=>`<a href="${esc(it.link)}" target="_blank" rel="noopener">${it.src==='nasa'?'NASA':it.src==='book'?'Wikimedia Commons':'The Met'}: ${esc(artShort(it))} \u203a</a>`).join('<br>')}</p>`}
+  else h+=`<p class="note">Today\u2019s image hasn\u2019t arrived yet. It needs an internet connection.</p>`;
+  h+=`<h3>Today\u2019s colors</h3><div class="swrow">${[P.c1,P.c2,P.c3].map(c=>`<i style="background:${c}"></i>`).join('')}</div>${colorsWhy(P,D)}<h3>Today\u2019s shape</h3><div class="shapebig">${shapeSvg(P.n,P.c2)}</div>${shapeWhy(P,D)}`;
+  T['day-image']={k:'day-image',t:'Your day in image, color and shape',c:'day',html:h,r:[]};openTerm('day-image')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-hero]')&&!e.target.closest('a'))openHero()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-hero]'))openHero()});
+async function fillArt(){const D=ART_D;if(!D||!hasBirth(D.p))return;const box=document.getElementById('artimg');if(!box)return;
   let rec=null;try{rec=await artForDay(D)}catch(e){rec=null}
   if(ART_D!==D||!document.getElementById('artimg'))return;
-  const why=document.getElementById('artwhy'),cap=document.getElementById('artcap');
-  if(!rec){box.querySelector('.artmsg').textContent='No signal. Today\u2019s photograph will appear when you\u2019re online.';why.textContent=`For now, the real Moon: ${PHASES[moonPhase(D.d).i]}, ${moonPhase(D.d).illum}% lit, in ${SIGNS[D.ms].n}.`;return}
+  if(!rec){const m=box.querySelector('.artmsg');if(m)m.textContent='No signal. Your image appears when you\u2019re online.';return}
+  ART_REC=rec;
   box.innerHTML=rec.items.map((it,i)=>`<img src="${esc(it.img)}" alt="${esc(it.title)}" referrerpolicy="no-referrer" class="${i?'x2':'x1'}${it.src==='book'?' bk':''}">`).join('')+`<div class="artmsg">Tuning in\u2026</div>`;
   let left=rec.items.length;const done=()=>{if(--left<=0){const m=box.querySelector('.artmsg');if(m)m.remove()}};
-  box.querySelectorAll('img').forEach(im=>{im.onload=done;im.onerror=()=>{im.remove();done();if(!box.querySelector('img'))box.insertAdjacentHTML('afterbegin',artFallback(D))}});
-  cap.innerHTML=rec.items.map(it=>`<a href="${esc(it.link)}" target="_blank" rel="noopener">${it.src==='nasa'?'NASA':it.src==='book'?esc(it.book.book):'The Met'} \u00b7 ${esc(artShort(it))} \u203a</a>`).join('');
-  why.innerHTML=artWhy(rec,D)}
+  box.querySelectorAll('img').forEach(im=>{im.onload=done;im.onerror=()=>{im.remove();done();if(!box.querySelector('img'))box.insertAdjacentHTML('afterbegin',artFallback(D))}})}
